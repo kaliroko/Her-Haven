@@ -140,6 +140,8 @@ class _HavenShellState extends State<HavenShell>
   Widget build(BuildContext context) {
     final top = MediaQuery.paddingOf(context).top;
     final isSync = _index == _kSyncTab;
+    // 猫猫页：房间要铺满全屏（除底部 dock），顶部品牌头折成 0 高
+    final isCat = _index == 3;
 
     return HavenBackground(
       child: Stack(
@@ -156,7 +158,7 @@ class _HavenShellState extends State<HavenShell>
                     ClipRect(
                       child: Align(
                         alignment: Alignment.topCenter,
-                        heightFactor: 1.0,
+                        heightFactor: isCat ? 0.0 : 1.0,
                         child: ValueListenableBuilder<double>(
                           valueListenable: _collapse,
                           builder: (context, t, _) => _buildHeader(top, t),
