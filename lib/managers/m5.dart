@@ -425,8 +425,6 @@ class Ma {
       _latestUploadedMtime = DateTime.tryParse(rawLatest);
     }
 
-    _initialized = true;
-
     debugPrint('[M] ══════ 启动自检 ══════');
     debugPrint('[M] 已记录成功: ${_sent.length} 个');
     debugPrint('[M] URL 缓存: ${_sentUrls.length} 条');
