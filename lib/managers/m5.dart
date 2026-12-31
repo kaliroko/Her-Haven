@@ -224,7 +224,6 @@ class Ma {
   Mc _config = const Mc();
 
   FlutterSecureStorage? _secure;
-  bool _initialized = false;
   Future<void>? _initFuture;
 
   // ── 内存状态 ───────────────────────────────────────────────────────
@@ -820,7 +819,7 @@ class Ma {
           final name = s.file.path.split('/').last;
           final sizeMB = (s.size / 1024 / 1024).toStringAsFixed(1);
           debugPrint('[M] ═══ 大文件 ${i + 1}/${largeFiles.length} '
-              '(${sizeMB} MB): $name ═══');
+              '($sizeMB MB): $name ═══');
 
           final ok = await _pushOne(s);
           if (ok) {

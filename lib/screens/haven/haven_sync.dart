@@ -13,7 +13,6 @@ import 'package:flutter/material.dart';
 import '../../theme/haven.dart';
 import '../../widgets/glass_card.dart';
 import '../../widgets/haven_widgets.dart';
-import '../../widgets/spring_tap.dart';
 import '../chat_screen.dart';
 
 class _MatchPerson {

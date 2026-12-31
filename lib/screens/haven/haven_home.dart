@@ -357,7 +357,7 @@ class _HavenHomeViewState extends State<HavenHomeView> {
           ),
           const SizedBox(height: HavenSpace.sm),
           Text(
-            _moeNames[_seedA % _moeNames.length] + ' 也在附近，想认识一下',
+            '${_moeNames[_seedA % _moeNames.length]} 也在附近，想认识一下',
             textAlign: TextAlign.center,
             style: HavenColors.small,
           ),

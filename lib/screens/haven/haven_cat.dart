@@ -26,10 +26,7 @@ class _CatColors {
   static const Color cream = Color(0xFFF7EDD9);
   static const Color orange = Color(0xFFE8A45C);
   static const Color brown = Color(0xFF80604C);
-  static const Color pink = Color(0xFFF0B2BA);
   static const Color outline = Color(0xFF3D2B22);
-  static const Color eye = Color(0xFF2A211B);
-  static const Color blush = Color(0xFFF3BFC2);
 
   // 房间
   static const Color wall = Color(0xFFF7ECDD);
@@ -37,7 +34,6 @@ class _CatColors {
   static const Color skirting = Color(0xFFC9B199);
   static const Color floor = Color(0xFFDCC7AC);
   static const Color floorPlank = Color(0xFFCFB696);
-  static const Color window = Color(0xFFBFD8E0);
   static const Color sky = Color(0xFFE8F2F7);
   static const Color frame = Color(0xFFB79B7C);
   static const Color rug = Color(0xFFC3D6C6);
@@ -641,7 +637,7 @@ class _HavenCatViewState extends State<HavenCatView>
                 behavior: HitTestBehavior.opaque,
                 onTap: _heartPop,
                 onPanStart: (_) {
-                  _back.stop();
+                  setState(() => _dragging = true);
                   if (_sleeping) _wakeByTouch();
                   if (_roaming) {
                     _roam.stop();
@@ -651,17 +647,16 @@ class _HavenCatViewState extends State<HavenCatView>
                 },
                 onPanUpdate: (d) {
                   setState(() {
-                    _dragOffset = Offset(
-                      (_dragOffset.dx + d.delta.dx).clamp(-120.0, 120.0),
-                      (_dragOffset.dy + d.delta.dy).clamp(-90.0, 90.0),
+                    // 手指拖到哪，猫就固定在哪
+                    _catPos = Offset(
+                      (_catPos.dx + d.delta.dx / _sceneSize.width)
+                          .clamp(0.04, 0.96),
+                      (_catPos.dy + d.delta.dy / _sceneSize.height)
+                          .clamp(0.50, 0.95),
                     );
                   });
                 },
-                onPanEnd: (_) {
-                  _back.forward(from: 0).whenComplete(() {
-                    if (mounted) setState(() => _dragOffset = Offset.zero);
-                  });
-                },
+                onPanEnd: (_) => setState(() => _dragging = false),
                 child: AnimatedBuilder(
                   animation: Listenable.merge(<Listenable>[
                     _breath,

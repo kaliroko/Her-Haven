@@ -152,7 +152,7 @@ class HavenFieldLabel extends StatelessWidget {
             TextSpan(text: text),
             if (accent != null)
               TextSpan(
-                text: '  ' + accent!,
+                text: '  $accent',
                 style: TextStyle(
                   color: HavenColors.rose,
                   fontWeight: FontWeight.w500,
@@ -197,7 +197,6 @@ class HavenButton extends StatelessWidget {
 
     Color bg = HavenColors.rose;
     Color fg = HavenColors.onRose;
-    Gradient? gradient;
     Border? border;
     switch (type) {
       case HavenButtonType.primary:
@@ -254,8 +253,7 @@ class HavenButton extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 24),
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: gradient == null ? bg : null,
-          gradient: gradient,
+          color: bg,
           border: border,
           borderRadius: BorderRadius.circular(HavenColors.radiusChip),
         ),
@@ -974,7 +972,7 @@ class RollingDigits extends StatelessWidget {
               },
               child: Text(
                 text[i],
-                key: ValueKey<String>(i.toString() + ':' + text[i]),
+                key: ValueKey<String>('$i:${text[i]}'),
                 style: style,
               ),
             ),
@@ -1251,7 +1249,7 @@ class MoeImage extends StatelessWidget {
   final BoxFit fit;
   final Alignment alignment;
 
-  static String urlFor(int seed) => 'https://t.alcy.cc/moez?t=' + seed.toString();
+  static String urlFor(int seed) => 'https://t.alcy.cc/moez?t=$seed';
 
   @override
   Widget build(BuildContext context) {

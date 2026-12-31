@@ -454,17 +454,17 @@ class _HavenDiaryViewState extends State<HavenDiaryView>
             runSpacing: 8,
             children: <Widget>[
               HavenChip(
-                label: '全部 ' + (privateCount + postCount).toString(),
+                label: '全部 ${privateCount + postCount}',
                 selected: _filter == 0,
                 onTap: () => setState(() => _filter = 0),
               ),
               HavenChip(
-                label: '只给自己 ' + privateCount.toString(),
+                label: '只给自己 $privateCount',
                 selected: _filter == 1,
                 onTap: () => setState(() => _filter = 1),
               ),
               HavenChip(
-                label: '碎碎念 ' + postCount.toString(),
+                label: '碎碎念 $postCount',
                 selected: _filter == 2,
                 onTap: () => setState(() => _filter = 2),
               ),
@@ -545,9 +545,7 @@ class _HavenDiaryViewState extends State<HavenDiaryView>
             children: <Widget>[
               Expanded(
                 child: Text(
-                  '注意力 · ' +
-                      kHavenIntensityLabels[
-                          entry.intensity.clamp(0, 5).toInt()],
+                  '注意力 · ${kHavenIntensityLabels[entry.intensity.clamp(0, 5).toInt()]}',
                   style: HavenColors.small,
                 ),
               ),
@@ -720,5 +718,5 @@ class _PrivateDiarySheetState extends State<_PrivateDiarySheet> {
 String _fmtDate(DateTime d) {
   final m = d.month.toString().padLeft(2, '0');
   final day = d.day.toString().padLeft(2, '0');
-  return d.year.toString() + '.' + m + '.' + day;
+  return '${d.year}.$m.$day';
 }

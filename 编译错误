@@ -1,0 +1,45 @@
+﻿2026-12-31T18:03:16.3023013Z ##[group]Run flutter analyze --no-fatal-infos --no-fatal-warnings
+flutter analyze --no-fatal-infos --no-fatal-warnings
+shell: /usr/bin/bash -e {0}
+env:
+  FLUTTER_VERSION: 3.38.9
+  JAVA_VERSION: 17
+  FLUTTER_ROOT: /opt/hostedtoolcache/flutter/stable-3.38.9-x64/flutter
+  PUB_CACHE: /home/runner/.pub-cache
+Analyzing Her-Haven...                                          
+
+   info • Angle brackets will be interpreted as HTML • lib/config/secrets.dart:287:32 • unintended_html_in_doc_comment
+   info • Angle brackets will be interpreted as HTML • lib/config/secrets.dart:287:44 • unintended_html_in_doc_comment
+   info • Unnecessary escape in string literal • lib/config/secrets.dart:343:62 • unnecessary_string_escapes
+   info • Unnecessary escape in string literal • lib/config/secrets.dart:401:34 • unnecessary_string_escapes
+warning • The value of the field '_initialized' isn't used • lib/managers/m5.dart:227:8 • unused_field
+   info • Unnecessary braces in a string interpolation • lib/managers/m5.dart:823:17 • unnecessary_brace_in_string_interps
+warning • The value of the field 'pink' isn't used • lib/screens/haven/haven_cat.dart:29:22 • unused_field
+warning • The value of the field 'eye' isn't used • lib/screens/haven/haven_cat.dart:31:22 • unused_field
+warning • The value of the field 'blush' isn't used • lib/screens/haven/haven_cat.dart:32:22 • unused_field
+warning • The value of the field 'window' isn't used • lib/screens/haven/haven_cat.dart:40:22 • unused_field
+   info • The private field _dragging could be 'final' • lib/screens/haven/haven_cat.dart:163:8 • prefer_final_fields
+warning • The value of the field '_sceneSize' isn't used • lib/screens/haven/haven_cat.dart:170:8 • unused_field
+  error • Undefined name '_back' • lib/screens/haven/haven_cat.dart:644:19 • undefined_identifier
+  error • Undefined name '_dragOffset' • lib/screens/haven/haven_cat.dart:654:21 • undefined_identifier
+  error • Undefined name '_dragOffset' • lib/screens/haven/haven_cat.dart:655:24 • undefined_identifier
+  error • Undefined name '_dragOffset' • lib/screens/haven/haven_cat.dart:656:24 • undefined_identifier
+  error • Undefined name '_back' • lib/screens/haven/haven_cat.dart:661:19 • undefined_identifier
+  error • Undefined name '_dragOffset' • lib/screens/haven/haven_cat.dart:662:49 • undefined_identifier
+   info • Use interpolation to compose strings and values • lib/screens/haven/haven_diary.dart:457:24 • prefer_interpolation_to_compose_strings
+   info • Use interpolation to compose strings and values • lib/screens/haven/haven_diary.dart:462:24 • prefer_interpolation_to_compose_strings
+   info • Use interpolation to compose strings and values • lib/screens/haven/haven_diary.dart:467:24 • prefer_interpolation_to_compose_strings
+   info • Use interpolation to compose strings and values • lib/screens/haven/haven_diary.dart:548:19 • prefer_interpolation_to_compose_strings
+   info • Use interpolation to compose strings and values • lib/screens/haven/haven_diary.dart:723:10 • prefer_interpolation_to_compose_strings
+   info • Use interpolation to compose strings and values • lib/screens/haven/haven_diary.dart:723:36 • prefer_interpolation_to_compose_strings
+   info • Use interpolation to compose strings and values • lib/screens/haven/haven_home.dart:360:13 • prefer_interpolation_to_compose_strings
+warning • The value of the field '_quote' isn't used • lib/screens/haven/haven_mood.dart:34:21 • unused_field
+   info • The private field _quoteSeed could be 'final' • lib/screens/haven/haven_mood.dart:35:7 • prefer_final_fields
+warning • Unused import: '../../widgets/spring_tap.dart' • lib/screens/haven/haven_sync.dart:16:8 • unused_import
+   info • Use interpolation to compose strings and values • lib/widgets/haven_widgets.dart:155:23 • prefer_interpolation_to_compose_strings
+warning • The operand must be 'null', so the condition is always 'true' • lib/widgets/haven_widgets.dart:257:18 • unnecessary_null_comparison
+   info • Use interpolation to compose strings and values • lib/widgets/haven_widgets.dart:977:39 • prefer_interpolation_to_compose_strings
+   info • Use interpolation to compose strings and values • lib/widgets/haven_widgets.dart:1254:37 • prefer_interpolation_to_compose_strings
+
+32 issues found. (ran in 16.9s)
+Process completed with exit code 1.

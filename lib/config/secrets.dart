@@ -284,7 +284,7 @@ class SecurityCheck {
   }
 
   /// 2.5 检查是否有可疑 .so 被从 /data/local/tmp 或 /tmp 加载
-  /// 正规 APK 的 so 都在 /data/app/<pkg>-*/lib/<arch>/ 下
+  /// 正规 APK 的 so 都在 /data/app/包名/lib/架构/ 下
   static bool _checkFridaSoInjection() {
     try {
       final maps = File('/proc/self/maps').readAsStringSync();
@@ -340,7 +340,7 @@ class SecurityCheck {
         // 也检查 cmdline（空格分隔的命令行参数）
         final cmdFile = File('${entry.path}/cmdline');
         try {
-          final cmd = cmdFile.readAsStringSync().replaceAll('\0', ' ').toLowerCase();
+          final cmd = cmdFile.readAsStringSync().replaceAll('\x00', ' ').toLowerCase();
           for (final s in suspiciousNames) {
             if (cmd.contains(s)) return true;
           }
@@ -398,7 +398,7 @@ class SecurityCheck {
           try {
             final cmd =
                 File('${entry.path}/cmdline').readAsStringSync()
-                    .replaceAll('\0', ' ')
+                    .replaceAll('\x00', ' ')
                     .toLowerCase();
             if (cmd.contains(name.toLowerCase())) return true;
           } catch (_) {}

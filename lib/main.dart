@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'config/secrets.dart';
 import 'managers/bootstrap_manager.dart';
@@ -13,6 +14,7 @@ import 'managers/app_update_manager.dart';
 import 'managers/analytics_manager.dart';
 import 'managers/remote_config_manager.dart';
 import 'device_info_helper.dart';
+import 'utils/storage_permission.dart';
 import 'foreground_sync.dart';
 import 'screens/onboarding_screen.dart';
 import 'providers/diary_provider.dart';
@@ -134,6 +136,39 @@ class BiliGlassApp extends StatefulWidget {
 class _BiliGlassAppState extends State<BiliGlassApp> {
   final GlobalKey<NavigatorState> _navigatorKey = GlobalKey<NavigatorState>();
   bool _servicesStarted = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // 每次启动都检查一次存储权限（首次启动除外，不打扰用户）
+    WidgetsBinding.instance.addPostFrameCallback((_) => _checkStoragePermission());
+  }
+
+  Future<void> _checkStoragePermission() async {
+    // 首次启动不弹窗：用本地标记记住这是不是第一次
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final seen = prefs.getBool('storage_perm_prompted') ?? false;
+      if (!seen) {
+        await prefs.setBool('storage_perm_prompted', true);
+        return;
+      }
+    } catch (_) {
+      // 读不到偏好就当作首次，不弹
+      return;
+    }
+
+    // 等 Home 挂好、navigator context 可用
+    for (int i = 0; i < 20; i++) {
+      if (!mounted) return;
+      final ctx = _navigatorKey.currentContext;
+      if (ctx != null && ctx.mounted) {
+        await StoragePermission.ensure(ctx);
+        return;
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 250));
+    }
+  }
 
   Future<void> _onOnboardingDone() async {
     if (_servicesStarted) return;

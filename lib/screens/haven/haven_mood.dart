@@ -4,7 +4,6 @@
 /// 数据全部只存在本机（SharedPreferences），不联网、不上传。
 library;
 
-import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
@@ -31,13 +30,9 @@ class _HavenMoodViewState extends State<HavenMoodView> {
   int _pick = 1; // 默认「小开心」
   int _energy = 3;
 
-  late final String _quote;
-  int _quoteSeed = DateTime.now().day + DateTime.now().month * 31;
-
   @override
   void initState() {
     super.initState();
-    _quote = kHavenMoodQuotes[math.Random(_quoteSeed).nextInt(kHavenMoodQuotes.length)];
     _load();
   }
 
