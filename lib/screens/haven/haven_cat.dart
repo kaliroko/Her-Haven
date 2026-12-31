@@ -1,10 +1,9 @@
-/// 像素猫 · 云养猫（温馨小房间版）
+/// 像素猫 · 云养猫（整屏小房间）
 ///
-/// 用代码画的 2D 像素猫（三花配色，原型参考工程根目录的像素猫图）：
-/// 不需要 3D 建模、也不需要额外贴图 —— 猫、温馨小房间、温暖的床、
-/// 地板上的猫毛，全部在 CustomPainter 里按像素格绘制。
-/// 动画用「部件变换」实现（2D 骨骼式）：呼吸缩放、尾巴摆动、眨眼、
-/// 喂食时弹跳、在房间里随意走动、睡觉时打鼾冒 Zzz。
+/// 整个页面就是一间像素房间（墙、窗、门、床、地毯、书架、挂画、猫爬架…），
+/// 猫在房间里自由走动。猫的 9 个姿势是从「猫。.jpg」九宫格裁出来的精灵帧
+/// (assets/images/cat_*.png)，其余动作用 2D 部件变换实现：
+/// 呼吸缩放、喂食弹跳、伸懒腰、走动翻转、爱心、Zzz、云飘、窗光、灰尘、毛球。
 ///
 /// 状态：饱食 / 心情 / 整洁 / 掉毛 / 小鱼干 / 经验等级，全部只存本机。
 library;
@@ -32,17 +31,23 @@ class _CatColors {
   static const Color eye = Color(0xFF2A211B);
   static const Color blush = Color(0xFFF3BFC2);
 
-  // 温馨小房间
+  // 房间
   static const Color wall = Color(0xFFF7ECDD);
-  static const Color wallShade = Color(0xFFEADBC7);
+  static const Color wallStripe = Color(0xFFF1E2CE);
+  static const Color skirting = Color(0xFFC9B199);
   static const Color floor = Color(0xFFDCC7AC);
-  static const Color floorShade = Color(0xFFCDB494);
+  static const Color floorPlank = Color(0xFFCFB696);
   static const Color window = Color(0xFFBFD8E0);
   static const Color sky = Color(0xFFE8F2F7);
-  static const Color mat = Color(0xFFC3D6C6);
+  static const Color frame = Color(0xFFB79B7C);
+  static const Color rug = Color(0xFFC3D6C6);
+  static const Color rugEdge = Color(0xFFAFC5B3);
   static const Color bedFrame = Color(0xFF8A6A4E);
   static const Color quilt = Color(0xFFE9C79A);
   static const Color pillow = Color(0xFFFFF6E6);
+  static const Color door = Color(0xFFB79A79);
+  static const Color doorKnob = Color(0xFFE8D08A);
+  static const Color shelf = Color(0xFFA98A67);
   static const Color fur = Color(0x8F6B4A38);
 }
 
@@ -50,7 +55,7 @@ class _CatState {
   double hunger = 78;
   double mood = 72;
   double clean = 88;
-  double fur = 10; // 掉毛 / 地板脏乱 0~100，越高越需要打扫
+  double fur = 10; // 掉毛 / 地板脏乱 0~100
   int exp = 0;
   int fish = 12;
   DateTime last = DateTime.now();
@@ -122,21 +127,20 @@ class _HavenCatViewState extends State<HavenCatView>
   final _CatState _cat = _CatState();
   final math.Random _rnd = math.Random();
   bool _loading = true;
-
-  /// 从「猫。.jpg」九宫格裁出来、量化好的 9 张像素猫精灵
-  final Map<String, ui.Image> _sprites = <String, ui.Image>{};
   bool _eyesClosed = false;
   bool _sleeping = false;
 
   /// 手指拖猫的位移，松手后用 _back 弹回
   Offset _dragOffset = Offset.zero;
 
-  // ── 房间内随意走动 ────────────────────────────────────────────
-  // 猫的位置用「22×18 的像素网格坐标」表示。
-  Offset _catPos = const Offset(11, 15);
-  Offset _catFrom = const Offset(11, 15);
-  Offset _catTo = const Offset(11, 15);
+  /// 猫在房间里的位置（0~1 归一化，按屏幕比例）
+  Offset _catPos = const Offset(0.52, 0.80);
+  Offset _catFrom = const Offset(0.52, 0.80);
+  Offset _catTo = const Offset(0.52, 0.80);
   bool _roaming = false;
+
+  /// 从「猫。.jpg」九宫格裁出来、量化好的 9 张像素猫精灵
+  final Map<String, ui.Image> _sprites = <String, ui.Image>{};
 
   late final AnimationController _breath = AnimationController(
     vsync: this,
@@ -163,19 +167,16 @@ class _HavenCatViewState extends State<HavenCatView>
     duration: const Duration(milliseconds: 320),
   );
 
-  /// 环境循环（12 秒）：云飘、窗光呼吸、灰尘飘、毛球滚、Zzz 浮动
   late final AnimationController _ambient = AnimationController(
     vsync: this,
     duration: const Duration(seconds: 12),
   )..repeat();
 
-  /// 点击 / 抚摸时冒出的爱心
   late final AnimationController _heart = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 900),
   );
 
-  /// 偶尔伸个懒腰
   late final AnimationController _stretch = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 1400),
@@ -220,7 +221,6 @@ class _HavenCatViewState extends State<HavenCatView>
     super.dispose();
   }
 
-  /// 载入从「猫。.jpg」九宫格裁下来的 9 张像素猫精灵
   Future<void> _loadSprite() async {
     const List<String> names = <String>[
       'idle', 'play', 'yawn', 'sleep', 'sit', 'run', 'happy', 'look', 'idle2',
@@ -233,13 +233,13 @@ class _HavenCatViewState extends State<HavenCatView>
         if (!mounted) return;
         _sprites[n] = frame.image;
       } catch (_) {
-        // 某张图片缺了也没关系，退回占位方块
+        // 某张图片缺了也没关系
       }
     }
     if (mounted) setState(() {});
   }
 
-  /// 按状态挑一张帧：睡 / 打哈欠 / 跑 / 被拖 / 开心 / 默认坐姿
+  /// 按状态挑一张帧：睡 / 打哈欠 / 跑 / 被拖 / 开心 / 饿 / 默认坐姿
   ui.Image? _pickSprite() {
     if (_sleeping) return _sprites['sleep'] ?? _sprites['idle'];
     if (_stretch.value > 0.15 && _stretch.value < 0.98) {
@@ -291,7 +291,6 @@ class _HavenCatViewState extends State<HavenCatView>
 
   // ── 走动 ────────────────────────────────────────────────────────
 
-  /// 每 4 秒挑一个房间里的随机点走过去（睡觉/被拖着/正在走就跳过）
   void _wander() {
     if (!mounted || _loading || _sleeping || _roaming) return;
     if (_dragOffset != Offset.zero) return;
@@ -299,9 +298,9 @@ class _HavenCatViewState extends State<HavenCatView>
   }
 
   void _goToRandomSpot() {
-    // 房间地面范围：x 2~19，y 13~16（y 越小越靠后）
-    final nx = 2.0 + _rnd.nextDouble() * 17.0;
-    final ny = 13.0 + _rnd.nextDouble() * 3.0;
+    // 房间地板范围：x 0.10~0.88，y 0.62~0.90（y 越小越靠后）
+    final nx = 0.10 + _rnd.nextDouble() * 0.78;
+    final ny = 0.62 + _rnd.nextDouble() * 0.28;
     setState(() {
       _catFrom = _catPos;
       _catTo = Offset(nx, ny);
@@ -315,7 +314,6 @@ class _HavenCatViewState extends State<HavenCatView>
       setState(() {
         _catPos = _catTo;
         _roaming = false;
-        // 走动会掉一点毛
         _cat.fur = (_cat.fur + 1.5).clamp(0, 100);
       });
       _save();
@@ -341,9 +339,7 @@ class _HavenCatViewState extends State<HavenCatView>
   }
 
   void _heartPop() {
-    if (_sleeping) {
-      _wakeByTouch();
-    }
+    if (_sleeping) _wakeByTouch();
     _heart.forward(from: 0);
   }
 
@@ -379,7 +375,6 @@ class _HavenCatViewState extends State<HavenCatView>
     showHavenToast(context, '洗得香香的，整洁 +35');
   }
 
-  /// 打扫卫生：把地板上的猫毛扫干净
   Future<void> _sweep() async {
     if (_cat.fur <= 1) {
       showHavenToast(context, '地板很干净，暂时不用扫');
@@ -396,7 +391,6 @@ class _HavenCatViewState extends State<HavenCatView>
     showHavenToast(context, '把地板的猫毛扫干净了，掉毛 -35');
   }
 
-  /// 逗猫：随便跑到房间另一个角落
   Future<void> _play() async {
     if (_roaming) return;
     setState(() {
@@ -412,7 +406,6 @@ class _HavenCatViewState extends State<HavenCatView>
     showHavenToast(context, '追着逗猫棒跑了一圈，心情 +18');
   }
 
-  /// 睡觉时被拖 / 被摸 → 吵醒
   void _wakeByTouch() {
     setState(() {
       _sleeping = false;
@@ -422,7 +415,6 @@ class _HavenCatViewState extends State<HavenCatView>
     showHavenToast(context, '被吵醒啦，它伸了个懒腰');
   }
 
-  /// 睡觉 / 起床
   Future<void> _toggleSleep() async {
     setState(() {
       _sleeping = !_sleeping;
@@ -442,220 +434,191 @@ class _HavenCatViewState extends State<HavenCatView>
 
   @override
   Widget build(BuildContext context) {
-    final bottom = MediaQuery.paddingOf(context).bottom;
-
     if (_loading) {
       return const Center(child: HavenPulse());
     }
 
-    return ListView(
-      padding: EdgeInsets.fromLTRB(
-          HavenSpace.page, 6, HavenSpace.page, 30 + bottom),
-      physics: const BouncingScrollPhysics(
-        parent: AlwaysScrollableScrollPhysics(),
-      ),
+    return Stack(
       children: <Widget>[
-        FadeUpIn(
-          child: HavenSectionTitle(
-            title: '我的猫',
-            note: '像素猫 · 本机存档',
+        // 整个页面就是房间
+        Positioned.fill(
+          child: DragTarget<String>(
+            onWillAcceptWithDetails: (_) => _cat.fish > 0,
+            onAcceptWithDetails: (_) => _feed(),
+            builder: (context, candidate, rejected) {
+              return GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: _heartPop,
+                onPanStart: (_) {
+                  _back.stop();
+                  if (_sleeping) _wakeByTouch();
+                  if (_roaming) {
+                    _roam.stop();
+                    _catPos = _catTo;
+                    _roaming = false;
+                  }
+                },
+                onPanUpdate: (d) {
+                  setState(() {
+                    _dragOffset = Offset(
+                      (_dragOffset.dx + d.delta.dx).clamp(-120.0, 120.0),
+                      (_dragOffset.dy + d.delta.dy).clamp(-90.0, 90.0),
+                    );
+                  });
+                },
+                onPanEnd: (_) {
+                  _back.forward(from: 0).whenComplete(() {
+                    if (mounted) setState(() => _dragOffset = Offset.zero);
+                  });
+                },
+                child: AnimatedBuilder(
+                  animation: Listenable.merge(<Listenable>[
+                    _breath,
+                    _jump,
+                    _tail,
+                    _roam,
+                    _back,
+                    _ambient,
+                    _heart,
+                    _stretch
+                  ]),
+                  builder: (context, _) {
+                    final b = _breath.value;
+                    final t = _jump.value;
+                    final back = _back.value;
+                    final jumpY = -10.0 * math.sin(math.pi * t);
+                    final pos = _roaming
+                        ? Offset.lerp(_catFrom, _catTo, _roam.value)!
+                        : _catPos;
+                    final facingLeft =
+                        _roaming && (_catTo.dx < _catFrom.dx);
+                    final drag = _dragOffset * (1 - back);
+                    final stretchV = math.sin(math.pi * _stretch.value);
+
+                    return Transform.translate(
+                      offset: Offset(drag.dx, drag.dy + jumpY),
+                      child: Transform.scale(
+                        scaleX: (1 - 0.012 * b) *
+                            (facingLeft ? -1 : 1) *
+                            (1 - 0.02 * stretchV),
+                        scaleY: 1 + 0.018 * b + 0.06 * stretchV,
+                        child: SizedBox.expand(
+                          child: CustomPaint(
+                            painter: _RoomPainter(
+                              catPos: pos,
+                              sprite: _pickSprite(),
+                              eyesClosed:
+                                  _sleeping || _eyesClosed || _cat.isSleepy,
+                              sleeping: _sleeping,
+                              happy: _cat.mood > 70 && !_sleeping,
+                              ambient: _ambient.value,
+                              heart: _heart.value,
+                              fur: _cat.fur,
+                              walking: _roaming,
+                              walkPhase: _roam.value,
+                            ),
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              );
+            },
           ),
         ),
-        FadeUpIn(
-          delay: const Duration(milliseconds: 40),
-          child: _buildCatCard(),
+
+        // 顶部：标题 + 小鱼干
+        Positioned(
+          left: 0,
+          right: 0,
+          top: 0,
+          child: SafeArea(
+            bottom: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(
+                  HavenSpace.page, 8, HavenSpace.page, 0),
+              child: _buildTopBar(),
+            ),
+          ),
         ),
-        const SizedBox(height: HavenSpace.md),
-        FadeUpIn(
-          delay: const Duration(milliseconds: 80),
-          child: _buildActions(),
-        ),
-        const SizedBox(height: HavenSpace.md),
-        Text(
-          '可以直接用手拖它 · 睡觉时拖它会吵醒 · 把小鱼干拖到它身上就喂了\n'
-          '猫猫会在小房间里到处走、也会掉毛，记得打扫；所有数据只存在本机。',
-          textAlign: TextAlign.center,
-          style: HavenColors.footnote,
+
+        // 底部：状态条 + 动作按钮
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: 0,
+          child: SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(
+                  HavenSpace.page, 0, HavenSpace.page, 8),
+              child: _buildBottomPanel(),
+            ),
+          ),
         ),
       ],
     );
   }
 
-  Widget _buildCatCard() {
+  Widget _buildTopBar() {
     return GlassCard(
-      padding: const EdgeInsets.all(HavenSpace.lg),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      child: Row(
         children: <Widget>[
-          Row(
-            children: <Widget>[
-              Text('小满', style: HavenColors.viewTitle),
-              const SizedBox(width: 8),
-              Text('Lv.${_cat.level} · ${_cat.title}',
-                  style: HavenColors.small),
-              const Spacer(),
-              Draggable<String>(
-                data: 'fish',
-                feedback: Icon(Icons.set_meal_rounded,
-                    size: 30, color: HavenColors.rose),
-                childWhenDragging: Opacity(
-                  opacity: 0.35,
-                  child: Icon(Icons.set_meal_rounded,
-                      size: 16, color: HavenColors.rose),
-                ),
-                child: Row(
-                  children: <Widget>[
-                    Icon(Icons.set_meal_rounded,
-                        size: 16, color: HavenColors.rose),
-                    const SizedBox(width: 4),
-                    Text('${_cat.fish}', style: HavenColors.cardTitle),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: HavenSpace.sm),
-          Center(
-            child: DragTarget<String>(
-              onWillAcceptWithDetails: (_) => _cat.fish > 0,
-              onAcceptWithDetails: (_) => _feed(),
-              builder: (context, candidate, rejected) {
-                return GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: _heartPop,
-                  onPanStart: (_) {
-                    _back.stop();
-                    if (_sleeping) _wakeByTouch();
-                    if (_roaming) {
-                      _roam.stop();
-                      _catPos = _catTo;
-                      _roaming = false;
-                    }
-                  },
-                  onPanUpdate: (d) {
-                    setState(() {
-                      _dragOffset = Offset(
-                        (_dragOffset.dx + d.delta.dx).clamp(-90.0, 90.0),
-                        (_dragOffset.dy + d.delta.dy).clamp(-70.0, 70.0),
-                      );
-                    });
-                  },
-                  onPanEnd: (_) {
-                    _back.forward(from: 0).whenComplete(() {
-                      if (mounted) setState(() => _dragOffset = Offset.zero);
-                    });
-                  },
-                  child: AnimatedBuilder(
-                    animation: Listenable.merge(<Listenable>[
-                      _breath,
-                      _jump,
-                      _tail,
-                      _roam,
-                      _back,
-                      _ambient,
-                      _heart,
-                      _stretch
-                    ]),
-                    builder: (context, _) {
-                      final b = _breath.value;
-                      final t = _jump.value;
-                      final tail = _tail.value;
-                      final roaming = _roam.value;
-                      final back = _back.value;
-
-                      final jumpY = -10.0 * math.sin(math.pi * t);
-                      final pos = _roaming
-                          ? Offset.lerp(_catFrom, _catTo, roaming)!
-                          : _catPos;
-                      final facingLeft =
-                          _roaming && (_catTo.dx < _catFrom.dx);
-                      final drag = _dragOffset * (1 - back);
-                      // 伸懒腰：身体拉长一点、头压低
-                      final stretchV = math.sin(math.pi * _stretch.value);
-
-                      return Transform.translate(
-                        offset: Offset(drag.dx, drag.dy + jumpY),
-                        child: Transform.scale(
-                          scaleX: (1 - 0.012 * b) *
-                              (facingLeft ? -1 : 1) *
-                              (1 - 0.02 * stretchV),
-                          scaleY: 1 + 0.018 * b + 0.06 * stretchV,
-                          child: CustomPaint(
-                            size: const Size(240, 190),
-                            painter: _PixelCatPainter(
-                              eyesClosed: _sleeping ||
-                                  _eyesClosed ||
-                                  _cat.isSleepy ||
-                                  stretchV > 0.6,
-                              tailAngle: (tail - 0.5) * 0.5,
-                              happy: _cat.mood > 70 && !_sleeping,
-                              sleeping: _sleeping,
-                              walking: _roaming,
-                              walkPhase: _roam.value,
-                              catPos: pos,
-                              fur: _cat.fur,
-                              ambient: _ambient.value,
-                              heart: _heart.value,
-                              stretch: stretchV,
-                              sprite: _pickSprite(),
-                            ),
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                );
-              },
+          Text('小满', style: HavenColors.viewTitle),
+          const SizedBox(width: 8),
+          Text('Lv.${_cat.level} · ${_cat.title}', style: HavenColors.small),
+          const Spacer(),
+          Draggable<String>(
+            data: 'fish',
+            feedback: Icon(Icons.set_meal_rounded,
+                size: 30, color: HavenColors.rose),
+            childWhenDragging: Opacity(
+              opacity: 0.35,
+              child: Icon(Icons.set_meal_rounded,
+                  size: 16, color: HavenColors.rose),
+            ),
+            child: Row(
+              children: <Widget>[
+                Icon(Icons.set_meal_rounded,
+                    size: 16, color: HavenColors.rose),
+                const SizedBox(width: 4),
+                Text('${_cat.fish}', style: HavenColors.cardTitle),
+              ],
             ),
           ),
-          const SizedBox(height: HavenSpace.md),
-          _bar('饱食', _cat.hunger),
-          const SizedBox(height: 10),
-          _bar('心情', _cat.mood),
-          const SizedBox(height: 10),
-          _bar('整洁', _cat.clean),
-          const SizedBox(height: 10),
-          _bar('掉毛', _cat.fur),
-          if (_cat.messy)
-            Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: Text(
-                '地板上的毛有点多了，记得打扫一下',
-                style: HavenColors.small,
-              ),
-            ),
         ],
       ),
     );
   }
 
-  Widget _bar(String label, double value) {
-    return Row(
-      children: <Widget>[
-        SizedBox(width: 34, child: Text(label, style: HavenColors.small)),
-        const SizedBox(width: 8),
-        Expanded(child: HavenBar(value: value / 100, height: 8)),
-        const SizedBox(width: 10),
-        SizedBox(
-          width: 34,
-          child: Text('${value.round()}',
-              textAlign: TextAlign.right, style: HavenColors.small),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildActions() {
+  Widget _buildBottomPanel() {
     return GlassCard(
       padding: const EdgeInsets.all(HavenSpace.md),
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: <Widget>[
+          _bar('饱食', _cat.hunger),
+          const SizedBox(height: 6),
+          _bar('心情', _cat.mood),
+          const SizedBox(height: 6),
+          _bar('整洁', _cat.clean),
+          const SizedBox(height: 6),
+          _bar('掉毛', _cat.fur),
+          if (_cat.messy)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Text('地板上的毛有点多了，记得打扫一下',
+                  style: HavenColors.small),
+            ),
+          const SizedBox(height: HavenSpace.sm),
           Row(
             children: <Widget>[
               Expanded(
                 child: HavenButton(
                   label: '喂小鱼干',
-                  height: 44,
+                  height: 42,
                   onPressed: _feed,
                 ),
               ),
@@ -664,7 +627,7 @@ class _HavenCatViewState extends State<HavenCatView>
                 child: HavenButton(
                   label: '摸摸',
                   type: HavenButtonType.ghost,
-                  height: 44,
+                  height: 42,
                   onPressed: _pet,
                 ),
               ),
@@ -673,7 +636,7 @@ class _HavenCatViewState extends State<HavenCatView>
                 child: HavenButton(
                   label: '洗澡',
                   type: HavenButtonType.ghost,
-                  height: 44,
+                  height: 42,
                   onPressed: _bath,
                 ),
               ),
@@ -686,7 +649,7 @@ class _HavenCatViewState extends State<HavenCatView>
                 child: HavenButton(
                   label: '逗猫',
                   type: HavenButtonType.ghost,
-                  height: 44,
+                  height: 42,
                   onPressed: _play,
                 ),
               ),
@@ -695,7 +658,7 @@ class _HavenCatViewState extends State<HavenCatView>
                 child: HavenButton(
                   label: _sleeping ? '叫醒' : '睡觉',
                   type: HavenButtonType.ghost,
-                  height: 44,
+                  height: 42,
                   onPressed: _toggleSleep,
                 ),
               ),
@@ -704,7 +667,7 @@ class _HavenCatViewState extends State<HavenCatView>
                 child: HavenButton(
                   label: '打扫',
                   type: HavenButtonType.ghost,
-                  height: 44,
+                  height: 42,
                   onPressed: _sweep,
                 ),
               ),
@@ -714,232 +677,305 @@ class _HavenCatViewState extends State<HavenCatView>
       ),
     );
   }
+
+  Widget _bar(String label, double value) {
+    return Row(
+      children: <Widget>[
+        SizedBox(width: 34, child: Text(label, style: HavenColors.small)),
+        const SizedBox(width: 6),
+        Expanded(child: HavenBar(value: value / 100, height: 7)),
+        const SizedBox(width: 8),
+        SizedBox(
+          width: 30,
+          child: Text('${value.round()}',
+              textAlign: TextAlign.right, style: HavenColors.small),
+        ),
+      ],
+    );
+  }
 }
 
 // ══════════════════════════════════════════════════════════════════
-// 像素猫 + 温馨小房间绘制（2D 部件变换，不需要建模）
+// 整屏房间 + 像素猫
 // ══════════════════════════════════════════════════════════════════
 
-class _PixelCatPainter extends CustomPainter {
-  const _PixelCatPainter({
-    required this.eyesClosed,
-    required this.tailAngle,
-    required this.happy,
-    required this.sleeping,
-    required this.walking,
-    required this.walkPhase,
+class _RoomPainter extends CustomPainter {
+  const _RoomPainter({
     required this.catPos,
-    required this.fur,
+    required this.sprite,
+    required this.eyesClosed,
+    required this.sleeping,
+    required this.happy,
     required this.ambient,
     required this.heart,
-    required this.stretch,
-    required this.sprite,
+    required this.fur,
+    required this.walking,
+    required this.walkPhase,
   });
 
+  /// 0~1 归一化位置
+  final Offset catPos;
+  final ui.Image? sprite;
   final bool eyesClosed;
-  final double tailAngle;
-  final bool happy;
   final bool sleeping;
+  final bool happy;
+  final double ambient;
+  final double heart;
+  final double fur;
   final bool walking;
   final double walkPhase;
 
-  /// 猫在房间里的位置（22×18 网格坐标）
-  final Offset catPos;
-
-  /// 掉毛 / 脏乱 0~100
-  final double fur;
-
-  /// 12 秒环境循环 0~1
-  final double ambient;
-
-  /// 爱心动画 0~1
-  final double heart;
-
-  /// 伸懒腰 0~1（正弦）
-  final double stretch;
-
-  /// 裁剪出来的像素猫精灵图
-  final ui.Image? sprite;
-
   @override
   void paint(Canvas canvas, Size size) {
-    const int cols = 22;
-    const int rows = 18;
-    final double u = math.min(size.width / cols, size.height / rows);
+    // 36 列像素；行数按屏幕高度
+    const int cols = 36;
+    final double u = size.width / cols;
+    final int rows = math.max(20, (size.height / u).ceil());
+    final int floorY = (rows * 0.56).round();
+
     final Paint p = Paint();
 
-    void pxbg(int x, int y, Color c) {
+    void cell(int x, int y, Color c) {
       p.color = c;
       canvas.drawRect(Rect.fromLTWH(x * u, y * u, u, u), p);
     }
 
-    // ── 房间：墙 + 小窗 + 地板 ─────────────────────────────────
-    for (int y = 0; y < rows; y++) {
-      for (int x = 0; x < cols; x++) {
-        pxbg(x, y, y >= 12 ? _CatColors.floor : _CatColors.wall);
-      }
+    void box(int x, int y, int w, int h, Color c) {
+      p.color = c;
+      canvas.drawRect(Rect.fromLTWH(x * u, y * u, w * u, h * u), p);
     }
-    for (int x = 0; x < cols; x++) {
-      if (x % 5 == 0) pxbg(x, 12, _CatColors.floorShade);
+
+    // ── 墙 + 壁纸竖条 ─────────────────────────────────────────
+    box(0, 0, cols, floorY, _CatColors.wall);
+    for (int x = 0; x < cols; x += 3) {
+      box(x, 0, 1, floorY, _CatColors.wallStripe);
     }
-    // 小窗 + 窗外天光
-    for (int x = 2; x <= 6; x++) {
-      for (int y = 1; y <= 4; y++) {
-        pxbg(x, y, (x == 2 || x == 6 || y == 1 || y == 4)
-            ? _CatColors.wallShade
-            : _CatColors.window);
-      }
+    // 踢脚线
+    box(0, floorY - 1, cols, 1, _CatColors.skirting);
+
+    // ── 地板（木板横纹）────────────────────────────────────────
+    box(0, floorY, cols, rows - floorY, _CatColors.floor);
+    for (int y = floorY + 2; y < rows; y += 3) {
+      box(0, y, cols, 1, _CatColors.floorPlank);
     }
-    for (int x = 3; x <= 5; x++) pxbg(x, 3, _CatColors.sky);
-    // 云在窗里飘（12 秒一个来回）
+    for (int x = 4; x < cols; x += 8) {
+      box(x, floorY, 1, 3, _CatColors.floorPlank);
+    }
+
+    // ── 窗（右侧墙上）+ 窗外天光 + 飘动的云 ──────────────────
+    final int winX = cols - 15;
+    final int winY = 3;
+    final int winW = 12;
+    final int winH = 11;
+    box(winX - 1, winY - 1, winW + 2, winH + 2, _CatColors.frame);
+    box(winX, winY, winW, winH, _CatColors.sky);
+    // 十字窗棂
+    box(winX + winW ~/ 2, winY, 1, winH, _CatColors.frame);
+    box(winX, winY + winH ~/ 2, winW, 1, _CatColors.frame);
+    // 云
     final int cloudX =
-        3 + ((math.sin(ambient * math.pi * 2) * 0.5 + 0.5) * 2).round();
-    pxbg(cloudX.clamp(3, 4), 2, const Color(0xFFFFFFFF));
-    pxbg((cloudX + 1).clamp(3, 5), 2, const Color(0xFFFFFFFF));
+        winX + 1 + ((math.sin(ambient * math.pi * 2) * 0.5 + 0.5) * (winW - 4)).round();
+    box(cloudX, winY + 2, 3, 1, const Color(0xFFFFFFFF));
+    box(cloudX + 1, winY + 1, 2, 1, const Color(0xFFFFFFFF));
+    // 窗台
+    box(winX - 2, winY + winH + 1, winW + 4, 1, _CatColors.frame);
 
-    // ── 温暖的床（左侧，被子 + 枕头 + 床架）───────────────────
-    for (int x = 1; x <= 6; x++) {
-      pxbg(x, 13, _CatColors.quilt);
-      pxbg(x, 14, _CatColors.quilt);
-    }
-    pxbg(2, 12, _CatColors.pillow);
-    pxbg(3, 12, _CatColors.pillow);
-    for (int x = 1; x <= 6; x++) pxbg(x, 15, _CatColors.bedFrame);
-    pxbg(0, 15, _CatColors.bedFrame);
-    pxbg(7, 15, _CatColors.bedFrame);
+    // ── 挂画（左墙）────────────────────────────────────────────
+    box(2, 3, 10, 9, _CatColors.frame);
+    box(3, 4, 8, 7, const Color(0xFFF3E3CB));
+    // 画里的小房子
+    box(5, 8, 4, 3, _CatColors.quilt);
+    box(5, 7, 4, 1, _CatColors.outline);
 
-    // ── 小垫子 ────────────────────────────────────────────────
-    for (int x = 13; x <= 19; x++) pxbg(x, 16, _CatColors.mat);
-    for (int x = 14; x <= 18; x++) pxbg(x, 15, _CatColors.mat);
+    // ── 门（最右侧墙上）───────────────────────────────────────
+    final int doorW = 7;
+    final int doorH = math.min(22, floorY - 4);
+    final int doorX = cols - doorW - 1;
+    final int doorY = floorY - doorH;
+    box(doorX, doorY, doorW, doorH, _CatColors.door);
+    box(doorX + 1, doorY + 1, doorW - 2, doorH - 2, const Color(0xFFC2A582));
+    box(doorX + doorW - 2, doorY + doorH ~/ 2, 1, 1, _CatColors.doorKnob);
 
-    // ── 地板上的猫毛（数量随掉毛值变化）───────────────────────
-    if (fur > 1) {
-      final n = (fur / 100 * 26).round().clamp(0, 26);
-      final rnd = math.Random(7);
-      for (int i = 0; i < n; i++) {
-        final fx = rnd.nextInt(cols);
-        final fy = 12 + rnd.nextInt(6);
-        pxbg(fx, fy, _CatColors.fur);
+    // ── 书架（贴在门左边）─────────────────────────────────────
+    final int shelfX = doorX - 10;
+    final int shelfY = floorY - 16;
+    box(shelfX, shelfY, 9, 16, _CatColors.shelf);
+    for (int r = 0; r < 3; r++) {
+      final int sy = shelfY + 2 + r * 5;
+      box(shelfX + 1, sy, 7, 3, const Color(0xFFE8D8BE));
+      for (int b = 0; b < 8; b += 2) {
+        box(shelfX + 1 + b, sy, 1, 3,
+            b % 4 == 0 ? _CatColors.orange : _CatColors.brown);
       }
     }
+
+    // ── 床（左下）───────────────────────────────────────────────
+    final int bedX = 2;
+    final int bedW = 15;
+    final int bedH = 8;
+    final int bedY = floorY + 3;
+    box(bedX, bedY, bedW, bedH, _CatColors.quilt);
+    box(bedX, bedY + bedH - 1, bedW, 1, _CatColors.bedFrame);
+    box(bedX, bedY + bedH, bedW, 1, _CatColors.bedFrame);
+    // 枕头
+    box(bedX + 1, bedY, 4, 3, _CatColors.pillow);
+    // 被子折边
+    box(bedX + 6, bedY, 9, 1, _CatColors.pillow);
+
+    // ── 地毯（中间）─────────────────────────────────────────────
+    final int rugX = 13;
+    final int rugY = floorY + 20;
+    final int rugW = 18;
+    final int rugH = 9;
+    box(rugX, rugY, rugW, rugH, _CatColors.rugEdge);
+    box(rugX + 1, rugY + 1, rugW - 2, rugH - 2, _CatColors.rug);
+    for (int x = rugX + 3; x < rugX + rugW - 2; x += 4) {
+      box(x, rugY + 4, 2, 1, _CatColors.rugEdge);
+    }
+
+    // ── 猫爬架（右中）───────────────────────────────────────────
+    final int treeX = cols - 9;
+    final int treeY = floorY + 6;
+    box(treeX + 3, treeY, 1, 8, _CatColors.shelf);
+    box(treeX, treeY + 8, 7, 1, _CatColors.shelf);
+    box(treeX + 1, treeY - 2, 5, 2, _CatColors.quilt);
+    box(treeX + 2, treeY - 4, 3, 2, _CatColors.cream);
 
     // ── 窗光落在地板上，慢慢呼吸 ───────────────────────────────
-    final double light = 0.05 + 0.05 * (0.5 + 0.5 * math.sin(ambient * math.pi * 2));
+    final double light =
+        0.05 + 0.05 * (0.5 + 0.5 * math.sin(ambient * math.pi * 2));
     p.color = Colors.white.withValues(alpha: light);
-    canvas.drawRect(Rect.fromLTWH(2 * u, 12 * u, 6 * u, 6 * u), p);
+    canvas.drawRect(
+      Rect.fromLTWH(winX * u, floorY * u, winW * u, (rows - floorY) * u),
+      p,
+    );
 
-    // ── 灰尘在光里缓缓飘 ───────────────────────────────────────
-    for (int i = 0; i < 5; i++) {
-      final double ph = (ambient + i * 0.19) % 1.0;
+    // ── 浮尘 ────────────────────────────────────────────────────
+    for (int i = 0; i < 7; i++) {
+      final double ph = (ambient + i * 0.17) % 1.0;
       final double dx =
-          3.0 + i * 3.3 + math.sin((ambient + i) * math.pi * 2) * 1.1;
-      final double dy = 1.5 + ph * 10.0;
-      p.color = const Color(0xFFFFFFFF).withValues(alpha: 0.55 * (1 - ph));
+          2.0 + i * 4.6 + math.sin((ambient + i) * math.pi * 2) * 1.4;
+      final double dy = 2.0 + ph * (rows * 0.6);
+      p.color = const Color(0xFFFFFFFF).withValues(alpha: 0.5 * (1 - ph));
       canvas.drawRect(Rect.fromLTWH(dx * u, dy * u, u * 0.6, u * 0.6), p);
     }
 
-    // ── 小毛球在垫子边上滚来滚去 ───────────────────────────────
-    final double ballX = 16.0 + 2.2 * math.sin(ambient * math.pi * 4);
-    final int bx = ballX.round();
-    pxbg(bx, 14, _CatColors.orange);
-    pxbg(bx + 1, 14, _CatColors.orange);
-    pxbg(bx, 15, _CatColors.brown);
+    // ── 地板上的猫毛 ────────────────────────────────────────────
+    if (fur > 1) {
+      final n = (fur / 100 * 60).round().clamp(0, 60);
+      final rnd = math.Random(7);
+      for (int i = 0; i < n; i++) {
+        final fx = rnd.nextInt(cols);
+        final fy = floorY + 1 + rnd.nextInt(rows - floorY - 1);
+        cell(fx, fy, _CatColors.fur);
+      }
+    }
 
-    // ── 猫：用裁剪出来的像素精灵图绘制 ────────────────────────
-    // 猫以「基准位置 (11, 15)」为原点，按 catPos 平移
-    final double ox = (catPos.dx - 11) * u;
-    final double oy = (catPos.dy - 15) * u;
-    canvas.save();
-    canvas.translate(ox, oy);
+    // ── 小毛球滚来滚去 ──────────────────────────────────────────
+    final double ballX = 0.5 + 0.15 * math.sin(ambient * math.pi * 4);
+    final int bx = (ballX * cols).round();
+    final int by = floorY + 24;
+    box(bx, by, 2, 2, _CatColors.orange);
+    box(bx, by + 2, 2, 1, _CatColors.brown);
+
+    // ── 猫（用裁剪的精灵图，按 0~1 坐标放）───────────────────────
+    final double cx = catPos.dx * cols * u;
+    final double cy = catPos.dy * rows * u;
+    final double sw = 12.0 * u;      // 猫宽约 12 格
+    final double sh = sprite == null
+        ? sw * 1.3
+        : sw * sprite!.height / sprite!.width;
+    final Rect dst = Rect.fromLTWH(cx - sw / 2, cy - sh, sw, sh);
+
+    // 影子
+    p.color = const Color(0x22000000);
+    canvas.drawOval(
+      Rect.fromLTWH(cx - sw * 0.42, cy - sh * 0.04, sw * 0.84, sh * 0.10),
+      p,
+    );
 
     if (sprite != null) {
-      final double sw = 11.0 * u;
-      final double sh = sw * sprite!.height / sprite!.width;
-      final double sx = 11.0 * u - sw / 2;
-      final double sy = 16.6 * u - sh;
       canvas.drawImageRect(
         sprite!,
         Rect.fromLTWH(0, 0, sprite!.width.toDouble(), sprite!.height.toDouble()),
-        Rect.fromLTWH(sx, sy, sw, sh),
+        dst,
         Paint()..filterQuality = FilterQuality.none,
       );
-      // 闭眼：在像素图上盖两片小眼睑
       if (eyesClosed) {
         p.color = _CatColors.outline;
         canvas.drawRect(
-            Rect.fromLTWH(sx + sw * 0.14, sy + sh * 0.30, sw * 0.20, sh * 0.025), p);
+            Rect.fromLTWH(dst.left + sw * 0.14, dst.top + sh * 0.30,
+                sw * 0.20, sh * 0.025),
+            p);
         canvas.drawRect(
-            Rect.fromLTWH(sx + sw * 0.64, sy + sh * 0.30, sw * 0.20, sh * 0.025), p);
+            Rect.fromLTWH(dst.left + sw * 0.64, dst.top + sh * 0.30,
+                sw * 0.20, sh * 0.025),
+            p);
       }
     } else {
       // 精灵还没解码好时的占位
       p.color = _CatColors.cream;
-      canvas.drawRect(Rect.fromLTWH(6 * u, 5 * u, 9 * u, 10 * u), p);
+      canvas.drawRect(dst, p);
     }
 
-    // 点击 / 抚摸时飘起的像素爱心
+    // ── 爱心 ────────────────────────────────────────────────────
     if (heart > 0 && heart < 1) {
-      final double fy = -heart * 5.0;
-      final Color hc =
-          const Color(0xFFE2725B).withValues(alpha: 1 - heart);
-      void hp(int x, int y) {
-        p.color = hc;
-        canvas.drawRect(Rect.fromLTWH(x * u, (y + fy) * u, u, u), p);
+      final double fy = -heart * sh * 0.7;
+      final Color hc = const Color(0xFFE2725B).withValues(alpha: 1 - heart);
+      p.color = hc;
+      void hp(double x, double y) {
+        canvas.drawRect(
+            Rect.fromLTWH(cx + x * u, cy - sh + fy + y * u, u, u), p);
       }
 
-      hp(10, -1);
-      hp(12, -1);
-      hp(9, 0);
-      hp(10, 0);
-      hp(11, 0);
-      hp(12, 0);
-      hp(13, 0);
-      hp(9, 1);
-      hp(10, 1);
-      hp(11, 1);
-      hp(12, 1);
-      hp(13, 1);
-      hp(10, 2);
-      hp(11, 2);
-      hp(12, 2);
-      hp(11, 3);
+      hp(-1, -1);
+      hp(1, -1);
+      hp(-2, 0);
+      hp(-1, 0);
+      hp(0, 0);
+      hp(1, 0);
+      hp(2, 0);
+      hp(-2, 1);
+      hp(-1, 1);
+      hp(0, 1);
+      hp(1, 1);
+      hp(2, 1);
+      hp(-1, 2);
+      hp(0, 2);
+      hp(1, 2);
+      hp(0, 3);
     }
 
-    // 睡觉时冒 Zzz
+    // ── 睡觉 Zzz ────────────────────────────────────────────────
     if (sleeping) {
-      final double zFloat = 0.7 * math.sin(ambient * math.pi * 4);
-      final double zAlpha =
-          0.55 + 0.35 * (0.5 + 0.5 * math.sin(ambient * math.pi * 4));
+      final double zFloat = 0.5 * math.sin(ambient * math.pi * 4);
       final tp = TextPainter(
         text: TextSpan(
           text: 'z z Z',
           style: TextStyle(
             fontFamily: HavenColors.sans,
-            fontSize: u * 1.7,
-            color: HavenColors.inkFaint.withValues(alpha: zAlpha),
+            fontSize: u * 2.2,
+            color: HavenColors.inkFaint
+                .withValues(alpha: 0.55 + 0.35 * (0.5 + 0.5 * math.sin(ambient * math.pi * 4))),
           ),
         ),
         textDirection: TextDirection.ltr,
       )..layout();
-      tp.paint(canvas, Offset(15.0 * u, (1.5 + zFloat) * u));
+      tp.paint(canvas, Offset(cx + sw * 0.35, cy - sh - u * 1.5 + zFloat * u));
     }
-
-    canvas.restore();
   }
 
   @override
-  bool shouldRepaint(covariant _PixelCatPainter oldDelegate) {
-    return oldDelegate.eyesClosed != eyesClosed ||
-        oldDelegate.tailAngle != tailAngle ||
-        oldDelegate.happy != happy ||
+  bool shouldRepaint(covariant _RoomPainter oldDelegate) {
+    return oldDelegate.catPos != catPos ||
+        oldDelegate.sprite != sprite ||
+        oldDelegate.eyesClosed != eyesClosed ||
         oldDelegate.sleeping != sleeping ||
-        oldDelegate.walking != walking ||
-        oldDelegate.walkPhase != walkPhase ||
-        oldDelegate.catPos != catPos ||
-        oldDelegate.fur != fur ||
+        oldDelegate.happy != happy ||
         oldDelegate.ambient != ambient ||
         oldDelegate.heart != heart ||
-        oldDelegate.stretch != stretch ||
-        oldDelegate.sprite != sprite;
+        oldDelegate.fur != fur ||
+        oldDelegate.walking != walking ||
+        oldDelegate.walkPhase != walkPhase;
   }
 }

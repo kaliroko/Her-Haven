@@ -315,9 +315,9 @@ class AppTheme {
   // 浅色 —— 同一套语言的「日光玻璃」
   // ══════════════════════════════════════════════════════════════════
 
-  static const Color lightBackgroundColor = Color(0xFFFBF8F4);
-  static const Color lightSurfaceColor = Color(0xFFFFFFFF);
-  static const Color lightCardColor = Color(0xFFFFFFFF);
+  static const Color lightBackgroundColor = Color(0xFFF3EFE8);
+  static const Color lightSurfaceColor = Color(0xFFFAF7F2);
+  static const Color lightCardColor = Color(0xFFF9F6F1);
   static const Color lightTextPrimary = Color(0xFF3B3038);
   static const Color lightTextSecondary = Color(0xB33B3038);
   static const Color lightTextTertiary = Color(0x8A3B3038);
@@ -332,7 +332,7 @@ class AppTheme {
     colorScheme: const ColorScheme.light(
       primary: Color(0xFF5E8C7B),
       onPrimary: Colors.white,
-      primaryContainer: Color(0xFFDCEBE4),
+      primaryContainer: Color(0xFFE2E8E1),
       onPrimaryContainer: Color(0xFF3E0C1C),
 
       secondary: Color(0xFFBFA277),

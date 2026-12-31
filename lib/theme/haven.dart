@@ -32,15 +32,16 @@ class HavenColors {
   // 模式
   // ══════════════════════════════════════════════════════════════════
 
-  static HavenMode _mode = HavenMode.dark;
+  static HavenMode _mode = HavenMode.light;
 
   static HavenMode get mode => _mode;
   static bool get isDark => _mode == HavenMode.dark;
   static bool get isLight => _mode == HavenMode.light;
 
   /// 每帧由 MaterialApp.builder 同步系统亮度
+  /// 本 App 只用浅色皮肤：不管系统设置如何，始终 light
   static void syncWith(Brightness brightness) {
-    _mode = brightness == Brightness.light ? HavenMode.light : HavenMode.dark;
+    _mode = HavenMode.light;
   }
 
   /// 测试 / 强制切换用
@@ -56,15 +57,15 @@ class HavenColors {
 
   /// 页面底色
   static Color get bg =>
-      isDark ? const Color(0xFF1C191D) : const Color(0xFFFBF8F4);
+      isDark ? const Color(0xFF1C191D) : const Color(0xFFF3EFE8);
 
   /// 比底色再深/再浅一档：卡片底、输入区、弹窗
   static Color get bgSoft =>
-      isDark ? const Color(0xFF262126) : const Color(0xFFFFFFFF);
+      isDark ? const Color(0xFF262126) : const Color(0xFFF9F6F1);
 
   /// 顶部光晕
   static Color get bgGlow =>
-      isDark ? const Color(0xFF2E2830) : const Color(0xFFF4ECE3);
+      isDark ? const Color(0xFF2E2830) : const Color(0xFFEDE5DA);
 
   /// 遮罩（弹窗背后的压暗）
   static Color get scrim => isDark
@@ -78,22 +79,22 @@ class HavenColors {
   /// 玻璃卡底色（模糊由 GlassCard 加，这里只是颜色）
   static Color get glass => isDark
       ? const Color(0xFF262126).withValues(alpha: 0.95)
-      : const Color(0xFFFFFFFF).withValues(alpha: 0.86);
+      : const Color(0xFFFAF7F2).withValues(alpha: 0.94);
 
   /// 更厚一点的一层：输入框、聊天区、次级面板
   static Color get glassSunken => isDark
       ? const Color(0xFF000000).withValues(alpha: 0.24)
-      : const Color(0xFFF4EEE7);
+      : const Color(0xFFEDE7DC);
 
   /// 玻璃描边
   static Color get glassBorder => isDark
       ? const Color(0xFFFFFFFF).withValues(alpha: 0.08)
-      : const Color(0xFFE8DFD6);
+      : const Color(0xFFDCD3C6);
 
   /// 细分隔线
   static Color get hairline => isDark
       ? const Color(0xFFFFFFFF).withValues(alpha: 0.07)
-      : const Color(0xFFEDE6DE);
+      : const Color(0xFFE3DCD1);
 
   /// 玻璃卡投影
   static List<BoxShadow> glassShadow({double lift = 1}) => <BoxShadow>[
@@ -109,7 +110,7 @@ class HavenColors {
   /// 不开背景模糊时用的「厚玻璃」底色
   static Color get glassOpaque => isDark
       ? const Color(0xFF262126).withValues(alpha: 0.97)
-      : const Color(0xFFFFFFFF);
+      : const Color(0xFFF9F6F1);
 
   // ══════════════════════════════════════════════════════════════════
   // 主强调色 —— 鼠尾草绿
@@ -187,7 +188,7 @@ class HavenColors {
   /// 对方气泡：浅色下奶油灰，暗色下白 8%
   static Color get bubbleOther => isDark
       ? const Color(0xFFFFFFFF).withValues(alpha: 0.08)
-      : const Color(0xFFF2EBE4);
+      : const Color(0xFFEDE7DC);
 
   /// 自己气泡：玫瑰高亮底
   static Color get bubbleMine => roseWash;
@@ -195,7 +196,7 @@ class HavenColors {
   /// 聊天输入区底
   static Color get chatInput => isDark
       ? const Color(0xFF000000).withValues(alpha: 0.40)
-      : const Color(0xFFFFFFFF).withValues(alpha: 0.92);
+      : const Color(0xFFFAF7F2).withValues(alpha: 0.95);
 
   // ══════════════════════════════════════════════════════════════════
   // 形状与间距 —— 网页 --radius: 12px
