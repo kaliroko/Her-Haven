@@ -499,13 +499,13 @@ class _ChatScreenState extends State<ChatScreen>
             const SizedBox(height: 16),
             _attachItem(
               icon: Icons.photo,
-              color: const Color(0xFF9CAF6E),
+              color: const Color(0xFF9AD3C4),
               label: '相册',
               onTap: () => Navigator.pop(ctx, 'photo'),
             ),
             _attachItem(
               icon: Icons.insert_drive_file,
-              color: const Color(0xFFD9A441),
+              color: const Color(0xFFF7C59F),
               label: '文件',
               onTap: () => Navigator.pop(ctx, 'file'),
             ),
@@ -2476,14 +2476,14 @@ class _AvatarImage extends StatelessWidget {
   });
 
   static const _colors = [
-    Color(0xFFE07A62), // 朱砂
-    Color(0xFFD9A441), // 泥金
-    Color(0xFF9CAF6E), // 苔绿
-    Color(0xFF7FA8A0), // 灰青
-    Color(0xFFB08A6A), // 陶土
-    Color(0xFFA87C9E), // 紫藤
-    Color(0xFFC96B5C), // 赭石
-    Color(0xFF8C9E6E), // 橄榄
+    Color(0xFFFF8FB0), // 糖果玫瑰
+    Color(0xFFB79BF2), // 淡薰衣草
+    Color(0xFFF2B8C6), // 樱花粉
+    Color(0xFF9AD3C4), // 薄荷奶绿
+    Color(0xFFF7C59F), // 蜜桃杏
+    Color(0xFFB8A4E3), // 葡萄奶盖
+    Color(0xFFFF9BB3), // 草莓
+    Color(0xFF8FC7E8), // 天空蓝
   ];
 
   @override

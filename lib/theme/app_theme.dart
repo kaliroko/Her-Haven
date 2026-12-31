@@ -2,7 +2,7 @@
 ///
 /// ★ 这个文件原来是「B站青 / B站粉 / 纯黑」那一套。现在整包换成
 ///   网页《Her Haven · 私密乌托邦》的暗玻璃玫瑰语言：
-///     底  #0D0A10  玻璃 #16111A  玫瑰 #D17997  薰衣草 #8E7BB5
+///     底  #1A1026  玻璃 #2B1E3E  糖果玫瑰 #FF8FB0  淡薰衣草 #B79BF2
 ///   真值在 `theme/haven.dart`，这里只负责把它们翻译成 Material 3 的槽位。
 ///
 /// ★ 字段名一个都没改（primaryColor / accentColor / cardColor …）。
@@ -23,12 +23,12 @@ class AppTheme {
   AppTheme._();
 
   // ── 品牌色 ─────────────────────────────────────────────────────────
-  /// 主色 —— 糖果玫瑰 #F290AE
-  static const Color primaryColor = Color(0xFFF290AE);
+  /// 主色 —— 糖果玫瑰 #FF8FB0
+  static const Color primaryColor = Color(0xFFFF8FB0);
   /// 强调色 —— 与主色同源，保留旧名字给老界面用
-  static const Color accentColor = Color(0xFFF290AE);
-  /// 第二强调色 —— 淡薰衣草 #A98BE0
-  static const Color lavenderColor = Color(0xFFA98BE0);
+  static const Color accentColor = Color(0xFFFF8FB0);
+  /// 第二强调色 —— 淡薰衣草 #B79BF2
+  static const Color lavenderColor = Color(0xFFB79BF2);
   /// 危险 / 直播（网页里用玫瑰深一档）
   static const Color liveColor = Color(0xFFE05C7A);
   /// 警告 / 提示
@@ -37,14 +37,14 @@ class AppTheme {
   static const Color successColor = Color(0xFF5FB878);
 
   // ── 底色 ───────────────────────────────────────────────────────────
-  /// 页面底 —— 柔雾紫黑 #140F1A
-  static const Color backgroundColor = Color(0xFF140F1A);
+  /// 页面底 —— 柔雾紫黑 #1A1026
+  static const Color backgroundColor = Color(0xFF1A1026);
   /// 表面（比底色亮一档：底栏、输入区）
-  static const Color surfaceColor = Color(0xFF1E1727);
+  static const Color surfaceColor = Color(0xFF231733);
   /// 卡片（玻璃底下那一层实色）
-  static const Color cardColor = Color(0xFF241C2F);
+  static const Color cardColor = Color(0xFF2B1E3E);
   /// 更深的底
-  static const Color surfaceDimColor = Color(0xFF0F0B15);
+  static const Color surfaceDimColor = Color(0xFF120B1C);
 
   // ── 文字色 ─────────────────────────────────────────────────────────
   static const Color textPrimary = Color(0xFFFFFFFF);
@@ -71,12 +71,12 @@ class AppTheme {
     colorScheme: const ColorScheme.dark(
       primary: primaryColor,
       onPrimary: Colors.white,
-      primaryContainer: Color(0xFF4A2233),
+      primaryContainer: Color(0xFF4A2438),
       onPrimaryContainer: Color(0xFFFFD9E5),
 
       secondary: lavenderColor,
       onSecondary: Colors.white,
-      secondaryContainer: Color(0xFF362C4A),
+      secondaryContainer: Color(0xFF3A2C58),
       onSecondaryContainer: Color(0xFFE4DBFF),
 
       tertiary: warningColor,
@@ -145,7 +145,7 @@ class AppTheme {
       style: FilledButton.styleFrom(
         backgroundColor: primaryColor,
         foregroundColor: Colors.white,
-        disabledBackgroundColor: const Color(0x33F290AE),
+        disabledBackgroundColor: const Color(0x33FF8FB0),
         disabledForegroundColor: textDisabled,
         elevation: 0,
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
@@ -258,7 +258,7 @@ class AppTheme {
     ),
 
     snackBarTheme: SnackBarThemeData(
-      backgroundColor: const Color(0xFFC06A86),
+      backgroundColor: const Color(0xFFF2739A),
       contentTextStyle: const TextStyle(
         fontFamily: 'PingFang SC',
         fontSize: 13,
@@ -302,8 +302,8 @@ class AppTheme {
       titleLarge: TextStyle(fontFamily: 'ZCOOLKuaiLe', fontSize: 19, fontWeight: FontWeight.w300, height: 1.4, letterSpacing: 1, color: textPrimary),
       titleMedium: TextStyle(fontFamily: 'PingFang SC', fontSize: 15, fontWeight: FontWeight.w500, height: 1.5, letterSpacing: 0.5, color: textPrimary),
       titleSmall: TextStyle(fontFamily: 'PingFang SC', fontSize: 13.5, fontWeight: FontWeight.w500, height: 1.5, letterSpacing: 0.5, color: textPrimary),
-      bodyLarge: TextStyle(fontFamily: 'PingFang SC', fontSize: 15, fontWeight: FontWeight.w400, height: 1.75, letterSpacing: 0.3, color: Color(0xFFEAE5ED)),
-      bodyMedium: TextStyle(fontFamily: 'PingFang SC', fontSize: 13.5, fontWeight: FontWeight.w400, height: 1.8, letterSpacing: 0.3, color: Color(0xFFEAE5ED)),
+      bodyLarge: TextStyle(fontFamily: 'PingFang SC', fontSize: 15, fontWeight: FontWeight.w400, height: 1.75, letterSpacing: 0.3, color: Color(0xFFFBF6FF)),
+      bodyMedium: TextStyle(fontFamily: 'PingFang SC', fontSize: 13.5, fontWeight: FontWeight.w400, height: 1.8, letterSpacing: 0.3, color: Color(0xFFFBF6FF)),
       bodySmall: TextStyle(fontFamily: 'PingFang SC', fontSize: 12, fontWeight: FontWeight.w400, height: 1.7, letterSpacing: 0.4, color: textTertiary),
       labelLarge: TextStyle(fontFamily: 'PingFang SC', fontSize: 13, fontWeight: FontWeight.w500, letterSpacing: 1),
       labelMedium: TextStyle(fontFamily: 'PingFang SC', fontSize: 12, fontWeight: FontWeight.w400, letterSpacing: 1),
@@ -330,12 +330,12 @@ class AppTheme {
     fontFamily: 'PingFang SC',
 
     colorScheme: const ColorScheme.light(
-      primary: Color(0xFFE2577F),
+      primary: Color(0xFFD13A66),
       onPrimary: Colors.white,
       primaryContainer: Color(0xFFFFE3ED),
       onPrimaryContainer: Color(0xFF3E0C1C),
 
-      secondary: Color(0xFF8A6BCB),
+      secondary: Color(0xFF8563D6),
       onSecondary: Colors.white,
       secondaryContainer: Color(0xFFE7E0F5),
       onSecondaryContainer: Color(0xFF241B36),
@@ -393,7 +393,7 @@ class AppTheme {
     ),
 
     floatingActionButtonTheme: const FloatingActionButtonThemeData(
-      backgroundColor: Color(0xFFB04264),
+      backgroundColor: Color(0xFFD13A66),
       foregroundColor: Colors.white,
       elevation: 4,
       shape: CircleBorder(),
@@ -401,7 +401,7 @@ class AppTheme {
 
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
-        backgroundColor: const Color(0xFFB04264),
+        backgroundColor: const Color(0xFFD13A66),
         foregroundColor: Colors.white,
         elevation: 0,
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
@@ -419,7 +419,7 @@ class AppTheme {
 
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
-        foregroundColor: const Color(0xFFB04264),
+        foregroundColor: const Color(0xFFD13A66),
         textStyle: const TextStyle(
           fontFamily: 'PingFang SC',
           fontSize: 13,
@@ -492,7 +492,7 @@ class AppTheme {
         fontFamily: 'PingFang SC',
         fontSize: 13.5,
         height: 1.7,
-        color: Color(0xFF443B4E),
+        color: Color(0xFF52455E),
       ),
     ),
 
@@ -506,7 +506,7 @@ class AppTheme {
     ),
 
     snackBarTheme: SnackBarThemeData(
-      backgroundColor: const Color(0xFF3A2B36),
+      backgroundColor: const Color(0xFF3B2A4A),
       contentTextStyle: const TextStyle(
         fontFamily: 'PingFang SC',
         fontSize: 13,
@@ -536,7 +536,7 @@ class AppTheme {
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(_radiusField),
-        borderSide: const BorderSide(color: Color(0xFFB04264), width: 1),
+        borderSide: const BorderSide(color: Color(0xFFD13A66), width: 1),
       ),
     ),
 
@@ -563,7 +563,7 @@ class AppTheme {
   // 给新模块用的小工具
   // ══════════════════════════════════════════════════════════════════
 
-  /// 跟随当前明暗模式的玫瑰色 —— 新界面不要写死 0xFFD17997
+  /// 跟随当前明暗模式的玫瑰色 —— 新界面不要写死 0xFFFF8FB0
   static Color get rose => HavenColors.rose;
 
   /// 跟随当前明暗模式的正文色

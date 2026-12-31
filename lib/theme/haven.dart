@@ -52,19 +52,19 @@ class HavenColors {
 
   /// 页面底色（柔雾紫黑 / 奶油粉白）
   static Color get bg =>
-      isDark ? const Color(0xFF140F1A) : const Color(0xFFFFF7FA);
+      isDark ? const Color(0xFF1A1026) : const Color(0xFFFFF6FB);
 
   /// 比底色再深/再浅一档：底栏、输入区、弹窗背后
   static Color get bgSoft =>
-      isDark ? const Color(0xFF1E1727) : const Color(0xFFFFFFFF);
+      isDark ? const Color(0xFF231733) : const Color(0xFFFFFFFF);
 
   /// 顶部光晕（网页用背景图 + 渐变遮罩，这里用径向光晕近似）
   static Color get bgGlow =>
-      isDark ? const Color(0xFF33263F) : const Color(0xFFFFE9F1);
+      isDark ? const Color(0xFF3B2A52) : const Color(0xFFFFE9F4);
 
   /// 遮罩（弹窗背后的压暗）
   static Color get scrim => isDark
-      ? const Color(0xFF140F1A).withValues(alpha: 0.82)
+      ? const Color(0xFF1A1026).withValues(alpha: 0.82)
       : const Color(0xFF2A2230).withValues(alpha: 0.32);
 
   // ══════════════════════════════════════════════════════════════════
@@ -73,7 +73,7 @@ class HavenColors {
 
   /// 玻璃卡底色（模糊由 GlassCard 加，这里只是颜色）
   static Color get glass => isDark
-      ? const Color(0xFF241C2F).withValues(alpha: 0.62)
+      ? const Color(0xFF2B1E3E).withValues(alpha: 0.64)
       : const Color(0xFFFFFFFF).withValues(alpha: 0.78);
 
   /// 更厚一点的玻璃：输入框、聊天区、次级面板
@@ -110,7 +110,7 @@ class HavenColors {
   /// 模糊很贵：滚动列表里每张卡一层 BackdropFilter，等于每帧多几次
   /// 离屏合成。关掉模糊之后底色要稍微实一点，字才不会和背景图打架。
   static Color get glassOpaque => isDark
-      ? const Color(0xFF241C2F).withValues(alpha: 0.80)
+      ? const Color(0xFF2B1E3E).withValues(alpha: 0.86)
       : const Color(0xFFFFFFFF).withValues(alpha: 0.92);
 
   // ══════════════════════════════════════════════════════════════════
@@ -122,21 +122,21 @@ class HavenColors {
   /// 浅色模式下调深：玫瑰压在浅底上如果还用浅色，
   /// 对比度只有 2.5:1，做正文强调是看不清的。
   static Color get rose =>
-      isDark ? const Color(0xFFF290AE) : const Color(0xFFCE3A66);
+      isDark ? const Color(0xFFFF8FB0) : const Color(0xFFD13A66);
 
   /// 按下 / hover 那一档 —— 网页 .btn.primary:hover #C06A86
   static Color get roseDeep =>
-      isDark ? const Color(0xFFE0708F) : const Color(0xFFB02E55);
+      isDark ? const Color(0xFFF2739A) : const Color(0xFFB22E58);
 
-  /// 玫瑰的高亮底 —— 网页 --rose-light: rgba(209,121,151,.12)
+  /// 玫瑰的高亮底 —— 糖果色低透明度
   static Color get roseWash => isDark
-      ? const Color(0xFFD17997).withValues(alpha: 0.12)
-      : const Color(0xFFB04264).withValues(alpha: 0.10);
+      ? const Color(0xFFFF8FB0).withValues(alpha: 0.16)
+      : const Color(0xFFD13A66).withValues(alpha: 0.10);
 
   /// 玫瑰描边（选中的 chip、危险按钮）
   static Color get roseEdge => isDark
-      ? const Color(0xFFD17997).withValues(alpha: 0.45)
-      : const Color(0xFFB04264).withValues(alpha: 0.45);
+      ? const Color(0xFFFF8FB0).withValues(alpha: 0.45)
+      : const Color(0xFFD13A66).withValues(alpha: 0.45);
 
   /// 玫瑰上的字 —— 暗色下用深梅色（奶油粉底上白字只有 2.2:1），浅色下用白
   static Color get onRose =>
@@ -148,7 +148,7 @@ class HavenColors {
 
   /// 第二强调色：和玫瑰组成网页那种 135° 渐变
   static Color get lavender =>
-      isDark ? const Color(0xFFA98BE0) : const Color(0xFF8A6BCB);
+      isDark ? const Color(0xFFB79BF2) : const Color(0xFF8563D6);
 
   /// 玫瑰 → 薰衣草 的对角渐变（首页主视觉那条）
   static LinearGradient get tintGradient => LinearGradient(
@@ -166,19 +166,19 @@ class HavenColors {
 
   /// 主文字
   static Color get ink =>
-      isDark ? const Color(0xFFF6F1FA) : const Color(0xFF2B2133);
+      isDark ? const Color(0xFFFBF6FF) : const Color(0xFF2B2133);
 
   /// 次级文字（网页 #C4BDCB）
   static Color get inkSoft =>
-      isDark ? const Color(0xFFD2C6DE) : const Color(0xFF52455E);
+      isDark ? const Color(0xFFDCCFEA) : const Color(0xFF52455E);
 
   /// 弱化文字（网页 --muted #8E8395）
   static Color get inkFaint =>
-      isDark ? const Color(0xFFA294B2) : const Color(0xFF7E708F);
+      isDark ? const Color(0xFFA99AC0) : const Color(0xFF7E708F);
 
   /// 页脚那种几乎看不见的字（网页 #49414E）
   static Color get inkGhost =>
-      isDark ? const Color(0xFF7E708F) : const Color(0xFFA696B5);
+      isDark ? const Color(0xFF8878A0) : const Color(0xFFA696B5);
 
   /// 纯白强调（网页里标题大量用 #fff）
   static Color get inkStrong => isDark
@@ -241,7 +241,7 @@ class HavenColors {
 
   /// 背景图本身的压暗/提亮层。网页是 filter: brightness(.65)，浅色模式反过来提亮。
   static Color get backdropVeil => isDark
-      ? const Color(0xFF140F1A).withValues(alpha: 0.38)
+      ? const Color(0xFF1A1026).withValues(alpha: 0.38)
       : const Color(0xFFFFFFFF).withValues(alpha: 0.66);
 
   /// 玫瑰光晕 —— 首页 hero、呼吸圆、FAB 的投影都用它

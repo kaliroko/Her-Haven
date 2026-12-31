@@ -227,10 +227,10 @@ class _HavenHomeViewState extends State<HavenHomeView> {
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: <Color>[
-                Color(0x00140F1A),
-                Color(0x8C140F1A),
-                Color(0xD9140F1A),
-                Color(0xFF140F1A),
+                Color(0x001A1026),
+                Color(0x8C1A1026),
+                Color(0xD91A1026),
+                Color(0xFF1A1026),
               ],
               stops: <double>[0.12, 0.42, 0.70, 1.0],
             ),
@@ -277,7 +277,7 @@ class _HavenHomeViewState extends State<HavenHomeView> {
                 style: HavenColors.body.copyWith(
                   fontSize: 12.5,
                   height: 1.65,
-                  color: const Color(0xFFEDE6F2),
+                  color: const Color(0xFFF7EDF3),
                 ),
               ),
               const SizedBox(height: 12),

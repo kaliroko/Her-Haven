@@ -160,11 +160,11 @@ class _IridescentBorderPainter extends CustomPainter {
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
         colors: <Color>[
-          Color(0x00F290AE),
-          Color(0x80F290AE),
+          Color(0x00FF8FB0),
+          Color(0x80FF8FB0),
           Color(0x80FFFFFF),
-          Color(0x80A98BE0),
-          Color(0x00A98BE0),
+          Color(0x80B79BF2),
+          Color(0x00B79BF2),
         ],
         stops: <double>[0.0, 0.35, 0.5, 0.65, 1.0],
       ).createShader(rect);

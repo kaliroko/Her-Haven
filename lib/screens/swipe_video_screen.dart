@@ -534,7 +534,7 @@ class _SwipeVideoScreenState extends State<SwipeVideoScreen>
                           width: 40,
                           height: 40,
                           child: CircularProgressIndicator(
-                            color: Color(0xFFFB7299),
+                            color: Color(0xFFFF8FB0),
                             strokeWidth: 2,
                           ),
                         ),

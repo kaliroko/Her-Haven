@@ -312,8 +312,8 @@ class _HavenShellState extends State<HavenShell>
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: <Color>[
-                    const Color(0xFF140F1A).withValues(alpha: 0.55),
-                    const Color(0xFF140F1A).withValues(alpha: 0.86),
+                    const Color(0xFF1A1026).withValues(alpha: 0.55),
+                    const Color(0xFF1A1026).withValues(alpha: 0.86),
                     HavenColors.bg,
                   ],
                   stops: const <double>[0.0, 0.55, 1.0],
