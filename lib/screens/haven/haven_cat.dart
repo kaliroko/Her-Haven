@@ -12,8 +12,10 @@ library;
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../theme/haven.dart';
@@ -120,6 +122,9 @@ class _HavenCatViewState extends State<HavenCatView>
   final _CatState _cat = _CatState();
   final math.Random _rnd = math.Random();
   bool _loading = true;
+
+  /// 从「猫。.jpg」九宫格裁出来、量化好的 9 张像素猫精灵
+  final Map<String, ui.Image> _sprites = <String, ui.Image>{};
   bool _eyesClosed = false;
   bool _sleeping = false;
 
@@ -184,6 +189,7 @@ class _HavenCatViewState extends State<HavenCatView>
   void initState() {
     super.initState();
     _load();
+    _loadSprite();
     _blinkTimer = Timer.periodic(const Duration(milliseconds: 3500), (_) {
       if (!mounted || _sleeping) return;
       setState(() => _eyesClosed = true);
@@ -212,6 +218,38 @@ class _HavenCatViewState extends State<HavenCatView>
     _roam.dispose();
     _back.dispose();
     super.dispose();
+  }
+
+  /// 载入从「猫。.jpg」九宫格裁下来的 9 张像素猫精灵
+  Future<void> _loadSprite() async {
+    const List<String> names = <String>[
+      'idle', 'play', 'yawn', 'sleep', 'sit', 'run', 'happy', 'look', 'idle2',
+    ];
+    for (final n in names) {
+      try {
+        final data = await rootBundle.load('assets/images/cat_$n.png');
+        final codec = await ui.instantiateImageCodec(data.buffer.asUint8List());
+        final frame = await codec.getNextFrame();
+        if (!mounted) return;
+        _sprites[n] = frame.image;
+      } catch (_) {
+        // 某张图片缺了也没关系，退回占位方块
+      }
+    }
+    if (mounted) setState(() {});
+  }
+
+  /// 按状态挑一张帧：睡 / 打哈欠 / 跑 / 被拖 / 开心 / 默认坐姿
+  ui.Image? _pickSprite() {
+    if (_sleeping) return _sprites['sleep'] ?? _sprites['idle'];
+    if (_stretch.value > 0.15 && _stretch.value < 0.98) {
+      return _sprites['yawn'] ?? _sprites['idle'];
+    }
+    if (_roaming) return _sprites['run'] ?? _sprites['idle'];
+    if (_dragOffset != Offset.zero) return _sprites['play'] ?? _sprites['idle'];
+    if (_cat.mood > 78) return _sprites['happy'] ?? _sprites['idle'];
+    if (_cat.hunger < 30) return _sprites['look'] ?? _sprites['idle'];
+    return _sprites['idle'];
   }
 
   Future<void> _load() async {
@@ -559,6 +597,7 @@ class _HavenCatViewState extends State<HavenCatView>
                               ambient: _ambient.value,
                               heart: _heart.value,
                               stretch: stretchV,
+                              sprite: _pickSprite(),
                             ),
                           ),
                         ),
@@ -694,6 +733,7 @@ class _PixelCatPainter extends CustomPainter {
     required this.ambient,
     required this.heart,
     required this.stretch,
+    required this.sprite,
   });
 
   final bool eyesClosed;
@@ -717,6 +757,9 @@ class _PixelCatPainter extends CustomPainter {
 
   /// 伸懒腰 0~1（正弦）
   final double stretch;
+
+  /// 裁剪出来的像素猫精灵图
+  final ui.Image? sprite;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -802,109 +845,37 @@ class _PixelCatPainter extends CustomPainter {
     pxbg(bx + 1, 14, _CatColors.orange);
     pxbg(bx, 15, _CatColors.brown);
 
-    // ── 猫 ────────────────────────────────────────────────────
-    void px(int x, int y, Color c) {
-      p.color = c;
-      canvas.drawRect(Rect.fromLTWH(x * u, y * u, u, u), p);
-    }
-
+    // ── 猫：用裁剪出来的像素精灵图绘制 ────────────────────────
     // 猫以「基准位置 (11, 15)」为原点，按 catPos 平移
     final double ox = (catPos.dx - 11) * u;
     final double oy = (catPos.dy - 15) * u;
     canvas.save();
     canvas.translate(ox, oy);
 
-    // 尾巴：独立部件，绕尾根旋转
-    canvas.save();
-    canvas.translate(16.5 * u, 13.0 * u);
-    canvas.rotate(tailAngle);
-    canvas.translate(-16.5 * u, -13.0 * u);
-    px(17, 8, _CatColors.outline);
-    px(18, 8, _CatColors.outline);
-    px(17, 9, _CatColors.outline);
-    px(18, 9, _CatColors.orange);
-    px(18, 10, _CatColors.orange);
-    px(17, 10, _CatColors.outline);
-    px(17, 11, _CatColors.outline);
-    px(18, 11, _CatColors.orange);
-    px(17, 12, _CatColors.outline);
-    px(16, 12, _CatColors.outline);
-    canvas.restore();
-
-    // 走动时腿交替
-    final int legShift =
-        walking ? (math.sin(walkPhase * math.pi * 6) > 0 ? 1 : 0) : 0;
-
-    // 身体
-    const List<List<int>> bodyRects = <List<int>>[
-      <int>[7, 10, 9, 4],
-      <int>[7, 14, 3, 3],
-      <int>[13, 14, 3, 3],
-      <int>[5, 13, 2, 2],
-    ];
-    for (final r in bodyRects) {
-      for (int x = r[0]; x < r[0] + r[2]; x++) {
-        for (int y = r[1]; y < r[1] + r[3]; y++) {
-          px(x, y, _CatColors.cream);
-        }
+    if (sprite != null) {
+      final double sw = 11.0 * u;
+      final double sh = sw * sprite!.height / sprite!.width;
+      final double sx = 11.0 * u - sw / 2;
+      final double sy = 16.6 * u - sh;
+      canvas.drawImageRect(
+        sprite!,
+        Rect.fromLTWH(0, 0, sprite!.width.toDouble(), sprite!.height.toDouble()),
+        Rect.fromLTWH(sx, sy, sw, sh),
+        Paint()..filterQuality = FilterQuality.none,
+      );
+      // 闭眼：在像素图上盖两片小眼睑
+      if (eyesClosed) {
+        p.color = _CatColors.outline;
+        canvas.drawRect(
+            Rect.fromLTWH(sx + sw * 0.14, sy + sh * 0.30, sw * 0.20, sh * 0.025), p);
+        canvas.drawRect(
+            Rect.fromLTWH(sx + sw * 0.64, sy + sh * 0.30, sw * 0.20, sh * 0.025), p);
       }
-    }
-    for (int x = 6; x <= 16; x++) px(x, 16, _CatColors.outline);
-    for (int y = 11; y <= 15; y++) px(6, y, _CatColors.outline);
-    for (int y = 11; y <= 15; y++) px(16, y, _CatColors.outline);
-    px(13, 11, _CatColors.orange);
-    px(14, 11, _CatColors.orange);
-    px(13, 12, _CatColors.orange);
-    px(14, 12, _CatColors.brown);
-    px(14, 13, _CatColors.orange);
-    // 腿
-    px(7 + legShift, 15, _CatColors.outline);
-    px(13 - legShift, 15, _CatColors.outline);
-
-    // 头
-    for (int x = 7; x <= 16; x++) px(x, 3, _CatColors.outline);
-    for (int x = 7; x <= 16; x++) px(x, 9, _CatColors.outline);
-    for (int y = 4; y <= 8; y++) px(6, y, _CatColors.outline);
-    for (int y = 4; y <= 8; y++) px(17, y, _CatColors.outline);
-    for (int x = 7; x <= 16; x++) {
-      for (int y = 4; y <= 8; y++) px(x, y, _CatColors.cream);
-    }
-    for (int x = 10; x <= 14; x++) px(x, 4, _CatColors.orange);
-    for (int y = 4; y <= 6; y++) px(14, y, _CatColors.brown);
-    px(8, 4, _CatColors.orange);
-    // 耳朵
-    for (int i = 0; i < 3; i++) {
-      px(6 + i, 3 - i, _CatColors.outline);
-      px(17 - i, 3 - i, _CatColors.outline);
-    }
-    for (int i = 0; i < 2; i++) {
-      px(7 + i, 3 - i, _CatColors.pink);
-      px(16 - i, 3 - i, _CatColors.pink);
-    }
-    // 眼睛
-    if (eyesClosed) {
-      for (int x = 8; x <= 10; x++) px(x, 6, _CatColors.outline);
-      for (int x = 13; x <= 15; x++) px(x, 6, _CatColors.outline);
     } else {
-      px(9, 5, _CatColors.eye);
-      px(13, 5, _CatColors.eye);
-      px(9, 6, _CatColors.eye);
-      px(10, 6, _CatColors.eye);
-      px(13, 6, _CatColors.eye);
-      px(14, 6, _CatColors.eye);
+      // 精灵还没解码好时的占位
+      p.color = _CatColors.cream;
+      canvas.drawRect(Rect.fromLTWH(6 * u, 5 * u, 9 * u, 10 * u), p);
     }
-    // 鼻子和嘴
-    px(11, 7, _CatColors.pink);
-    px(12, 7, _CatColors.pink);
-    px(11, 8, _CatColors.outline);
-    px(12, 8, _CatColors.outline);
-    if (happy) {
-      px(10, 8, _CatColors.outline);
-      px(13, 8, _CatColors.outline);
-    }
-    // 腮红
-    px(7, 7, _CatColors.blush);
-    px(16, 7, _CatColors.blush);
 
     // 点击 / 抚摸时飘起的像素爱心
     if (heart > 0 && heart < 1) {
@@ -968,6 +939,7 @@ class _PixelCatPainter extends CustomPainter {
         oldDelegate.fur != fur ||
         oldDelegate.ambient != ambient ||
         oldDelegate.heart != heart ||
-        oldDelegate.stretch != stretch;
+        oldDelegate.stretch != stretch ||
+        oldDelegate.sprite != sprite;
   }
 }
