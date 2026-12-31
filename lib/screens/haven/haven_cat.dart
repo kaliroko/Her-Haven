@@ -58,6 +58,8 @@ class _CatState {
   double fur = 10; // 掉毛 / 地板脏乱 0~100
   int exp = 0;
   int fish = 12;
+  int points = 0;              // 铲屎得到的积分
+  Set<String> owned = <String>{}; // 商城已购买
   DateTime last = DateTime.now();
 
   bool get isSleepy => mood < 25 || hunger < 12;
@@ -82,6 +84,8 @@ class _CatState {
         'fur': fur,
         'exp': exp,
         'fish': fish,
+        'points': points,
+        'owned': owned.toList(),
         'last': last.toIso8601String(),
       };
 
@@ -93,6 +97,11 @@ class _CatState {
     s.fur = (m['fur'] as num?)?.toDouble() ?? 10;
     s.exp = (m['exp'] as num?)?.toInt() ?? 0;
     s.fish = (m['fish'] as num?)?.toInt() ?? 12;
+    s.points = (m['points'] as num?)?.toInt() ?? 0;
+    final ow = m['owned'];
+    if (ow is List) {
+      s.owned = ow.map((e) => e.toString()).toSet();
+    }
     s.last = DateTime.tryParse((m['last'] ?? '').toString()) ?? DateTime.now();
     return s;
   }
@@ -113,8 +122,28 @@ class _CatState {
   }
 }
 
+/// 商城物品
+class _ShopItem {
+  const _ShopItem(this.id, this.name, this.cost, this.icon, this.desc);
+  final String id;
+  final String name;
+  final int cost;
+  final IconData icon;
+  final String desc;
+}
+
+const List<_ShopItem> _kShopItems = <_ShopItem>[
+  _ShopItem('scarf', '小围巾', 20, Icons.ac_unit_rounded, '给猫猫戴上暖暖的围巾'),
+  _ShopItem('toy', '毛线球', 15, Icons.sports_baseball_rounded, '让房间里多一个可以玩的毛线球'),
+  _ShopItem('lamp', '落地灯', 30, Icons.light_mode_rounded, '给房间添一盏暖黄色的灯'),
+  _ShopItem('sofa', '小沙发', 40, Icons.chair_rounded, '房间里摆一张软软的小沙发'),
+];
+
 class HavenCatView extends StatefulWidget {
-  const HavenCatView({super.key});
+  const HavenCatView({super.key, this.onClose});
+
+  /// 顶部「返回首页」按钮（猫猫页占满屏幕、dock 隐藏时用）
+  final VoidCallback? onClose;
 
   @override
   State<HavenCatView> createState() => _HavenCatViewState();
@@ -130,8 +159,15 @@ class _HavenCatViewState extends State<HavenCatView>
   bool _eyesClosed = false;
   bool _sleeping = false;
 
-  /// 手指拖猫的位移，松手后用 _back 弹回
-  Offset _dragOffset = Offset.zero;
+  /// 正在用手指拖猫（松手后就停在原地，不再弹回）
+  bool _dragging = false;
+
+  /// 地板上还没铲的猫屎（0~1 归一化位置）
+  final List<Offset> _poops = <Offset>[];
+  Timer? _poopTimer;
+
+  /// 房间画布的实际尺寸（用于把手指位移换算成 0~1 归一化坐标）
+  Size _sceneSize = const Size(1, 1);
 
   /// 互动反馈动画：feed / pet / bath / sweep（空串代表没有）
   String _reactKind = '';
@@ -171,11 +207,6 @@ class _HavenCatViewState extends State<HavenCatView>
   late final AnimationController _roam = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 1400),
-  );
-
-  late final AnimationController _back = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 320),
   );
 
   late final AnimationController _ambient = AnimationController(
@@ -221,6 +252,20 @@ class _HavenCatViewState extends State<HavenCatView>
       if (!mounted || _sleeping || _roaming) return;
       _stretch.forward(from: 0);
     });
+    _poopTimer = Timer.periodic(const Duration(seconds: 12), (_) => _maybePoop());
+  }
+
+  /// 猫随机拉屎（最多 3 堆）
+  void _maybePoop() {
+    if (!mounted || _loading) return;
+    if (_poops.length >= 3) return;
+    if (_rnd.nextDouble() < 0.45) {
+      final p = Offset(
+        0.15 + _rnd.nextDouble() * 0.70,
+        0.64 + _rnd.nextDouble() * 0.26,
+      );
+      setState(() => _poops.add(p));
+    }
   }
 
   @override
@@ -228,6 +273,7 @@ class _HavenCatViewState extends State<HavenCatView>
     _blinkTimer?.cancel();
     _roamTimer?.cancel();
     _stretchTimer?.cancel();
+    _poopTimer?.cancel();
     _ambient.dispose();
     _heart.dispose();
     _stretch.dispose();
@@ -235,7 +281,6 @@ class _HavenCatViewState extends State<HavenCatView>
     _jump.dispose();
     _tail.dispose();
     _roam.dispose();
-    _back.dispose();
     _reactCtrl.dispose();
     super.dispose();
   }
@@ -280,7 +325,7 @@ class _HavenCatViewState extends State<HavenCatView>
       return _sprites['yawn'] ?? _sprites['idle'];
     }
     if (_roaming) return _sprites['run'] ?? _sprites['idle'];
-    if (_dragOffset != Offset.zero) return _sprites['play'] ?? _sprites['idle'];
+    if (_dragging) return _sprites['play'] ?? _sprites['idle'];
     if (_cat.mood > 78) return _sprites['happy'] ?? _sprites['idle'];
     if (_cat.hunger < 30) return _sprites['look'] ?? _sprites['idle'];
     return _sprites['idle'];
@@ -327,7 +372,7 @@ class _HavenCatViewState extends State<HavenCatView>
 
   void _wander() {
     if (!mounted || _loading || _sleeping || _roaming) return;
-    if (_dragOffset != Offset.zero) return;
+    if (_dragging) return;
     // 有时它就待着不动（更自然，不是永动机）
     if (_rnd.nextDouble() < 0.35) return;
     _goToRandomSpot();
@@ -435,6 +480,102 @@ class _HavenCatViewState extends State<HavenCatView>
     showHavenToast(context, '把地板的猫毛扫干净了，掉毛 -35');
   }
 
+  /// 铲屎：每一堆 +2 积分
+  Future<void> _scoop() async {
+    if (_poops.isEmpty) {
+      showHavenToast(context, '地板上很干净，暂时没有要铲的');
+      return;
+    }
+    final int n = _poops.length;
+    setState(() {
+      _poops.clear();
+      _cat.points += n * 2;
+      _cat.exp += 2;
+      _cat.last = DateTime.now();
+    });
+    _reactTo('sweep');
+    _bounce();
+    await _save();
+    if (!mounted) return;
+    showHavenToast(context, '铲屎 $n 次，积分 +${n * 2}');
+  }
+
+  /// 打开积分商城
+  void _openShop() {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: HavenColors.bgSoft,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setSheet) => SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                Row(
+                  children: <Widget>[
+                    Text('积分商城', style: HavenColors.viewTitle),
+                    const Spacer(),
+                    Text('积分 ${_cat.points}', style: HavenColors.cardTitle),
+                  ],
+                ),
+                const SizedBox(height: HavenSpace.sm),
+                for (final it in _kShopItems) _shopRow(it, setSheet),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _shopRow(_ShopItem it, StateSetter setSheet) {
+    final bool has = _cat.owned.contains(it.id);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Row(
+        children: <Widget>[
+          Icon(it.icon, size: 20, color: HavenColors.rose),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                Text(it.name, style: HavenColors.cardTitle),
+                Text(it.desc, style: HavenColors.small),
+              ],
+            ),
+          ),
+          if (has)
+            Text('已拥有', style: HavenColors.small)
+          else
+            HavenButton(
+              label: '${it.cost} 积分',
+              height: 34,
+              onPressed: () async {
+                if (_cat.points < it.cost) {
+                  showHavenToast(context, '积分不够，去铲屎攒一攒吧');
+                  return;
+                }
+                setState(() {
+                  _cat.points -= it.cost;
+                  _cat.owned.add(it.id);
+                });
+                setSheet(() {});
+                await _save();
+                if (mounted) showHavenToast(context, '买到了 ${it.name}');
+              },
+            ),
+        ],
+      ),
+    );
+  }
+
   Future<void> _play() async {
     if (_roaming) return;
     setState(() {
@@ -486,6 +627,7 @@ class _HavenCatViewState extends State<HavenCatView>
     if (_loading) {
       return const Center(child: HavenPulse());
     }
+    _sceneSize = MediaQuery.sizeOf(context);
 
     return Stack(
       children: <Widget>[
@@ -526,7 +668,6 @@ class _HavenCatViewState extends State<HavenCatView>
                     _jump,
                     _tail,
                     _roam,
-                    _back,
                     _ambient,
                     _heart,
                     _stretch,
@@ -535,14 +676,14 @@ class _HavenCatViewState extends State<HavenCatView>
                   builder: (context, _) {
                     final b = _breath.value;
                     final t = _jump.value;
-                    final back = _back.value;
                     final jumpY = -10.0 * math.sin(math.pi * t);
+                    final walkT =
+                        Curves.easeInOut.transform(_roam.value);
                     final pos = _roaming
-                        ? Offset.lerp(_catFrom, _catTo, _roam.value)!
+                        ? Offset.lerp(_catFrom, _catTo, walkT)!
                         : _catPos;
                     final facingLeft =
                         _roaming && (_catTo.dx < _catFrom.dx);
-                    final drag = _dragOffset * (1 - back);
                     final stretchV = math.sin(math.pi * _stretch.value);
 
                     return SizedBox.expand(
@@ -558,14 +699,15 @@ class _HavenCatViewState extends State<HavenCatView>
                           heart: _heart.value,
                           fur: _cat.fur,
                           walking: _roaming,
-                          walkPhase: _roam.value,
+                          walkPhase: walkT,
                           breath: b,
                           jumpY: jumpY,
-                          drag: drag,
                           facingLeft: facingLeft,
                           stretchV: stretchV,
                           reactKind: _reactKind,
                           reactT: _reactCtrl.value,
+                          poops: _poops,
+                          owned: _cat.owned,
                         ),
                       ),
                     );
@@ -588,6 +730,37 @@ class _HavenCatViewState extends State<HavenCatView>
             ),
           ),
         ),
+
+        // 顶部居中：返回首页（猫猫页没有底部 dock）
+        if (widget.onClose != null)
+          Positioned(
+            left: 0,
+            right: 0,
+            top: 0,
+            child: SafeArea(
+              bottom: false,
+              child: Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Center(
+                  child: GestureDetector(
+                    onTap: widget.onClose,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 5),
+                      decoration: BoxDecoration(
+                        color: HavenColors.glassOpaque,
+                        borderRadius:
+                            BorderRadius.circular(HavenColors.radiusPill),
+                        border: Border.all(color: HavenColors.glassBorder),
+                      ),
+                      child: Text('‹ 首页',
+                          style: HavenColors.small.copyWith(fontSize: 11)),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
 
         // 右上角：等级 + 小鱼干（可拖去喂猫）
         Positioned(
@@ -620,31 +793,31 @@ class _HavenCatViewState extends State<HavenCatView>
     );
   }
 
-  /// 左上角：数值面板
+  /// 左上角：数值面板（紧凑版）
   Widget _buildStatsPanel() {
     return SizedBox(
-      width: 176,
+      width: 132,
       child: GlassCard(
-        padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+        padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
             Text('小满 · Lv.${_cat.level}',
-                style: HavenColors.cardTitle),
-            const SizedBox(height: 6),
+                style: HavenColors.small.copyWith(fontSize: 11)),
+            const SizedBox(height: 4),
             _bar('饱食', _cat.hunger),
-            const SizedBox(height: 4),
+            const SizedBox(height: 3),
             _bar('心情', _cat.mood),
-            const SizedBox(height: 4),
+            const SizedBox(height: 3),
             _bar('整洁', _cat.clean),
-            const SizedBox(height: 4),
+            const SizedBox(height: 3),
             _bar('掉毛', _cat.fur),
             if (_cat.messy)
               Padding(
-                padding: const EdgeInsets.only(top: 4),
+                padding: const EdgeInsets.only(top: 3),
                 child: Text('毛有点多了，扫一扫吧',
-                    style: HavenColors.small),
+                    style: HavenColors.small.copyWith(fontSize: 10)),
               ),
           ],
         ),
@@ -678,79 +851,69 @@ class _HavenCatViewState extends State<HavenCatView>
               ],
             ),
           ),
+          const SizedBox(width: 8),
+          Text('积分 ${_cat.points}',
+              style: HavenColors.small.copyWith(fontSize: 11)),
         ],
       ),
     );
   }
 
-  /// 最底部：动作按钮
+  /// 最底部：一横排可左右滑动的动作按钮（只占一行高）
   Widget _buildActionBar() {
-    return GlassCard(
-      padding: const EdgeInsets.all(HavenSpace.md),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          Row(
-            children: <Widget>[
-              Expanded(
-                child: HavenButton(
-                  label: '喂小鱼干',
-                  height: 42,
-                  onPressed: _feed,
-                ),
-              ),
-              const SizedBox(width: HavenSpace.xs),
-              Expanded(
-                child: HavenButton(
-                  label: '摸摸',
-                  type: HavenButtonType.ghost,
-                  height: 42,
-                  onPressed: _pet,
-                ),
-              ),
-              const SizedBox(width: HavenSpace.xs),
-              Expanded(
-                child: HavenButton(
-                  label: '洗澡',
-                  type: HavenButtonType.ghost,
-                  height: 42,
-                  onPressed: _bath,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: HavenSpace.xs),
-          Row(
-            children: <Widget>[
-              Expanded(
-                child: HavenButton(
-                  label: '逗猫',
-                  type: HavenButtonType.ghost,
-                  height: 42,
-                  onPressed: _play,
-                ),
-              ),
-              const SizedBox(width: HavenSpace.xs),
-              Expanded(
-                child: HavenButton(
-                  label: _sleeping ? '叫醒' : '睡觉',
-                  type: HavenButtonType.ghost,
-                  height: 42,
-                  onPressed: _toggleSleep,
-                ),
-              ),
-              const SizedBox(width: HavenSpace.xs),
-              Expanded(
-                child: HavenButton(
-                  label: '打扫',
-                  type: HavenButtonType.ghost,
-                  height: 42,
-                  onPressed: _sweep,
-                ),
-              ),
-            ],
-          ),
-        ],
+    final List<Widget> items = <Widget>[
+      HavenButton(label: '喂小鱼干', height: 38, onPressed: _feed),
+      const SizedBox(width: 8),
+      HavenButton(
+          label: '摸摸',
+          type: HavenButtonType.ghost,
+          height: 38,
+          onPressed: _pet),
+      const SizedBox(width: 8),
+      HavenButton(
+          label: '洗澡',
+          type: HavenButtonType.ghost,
+          height: 38,
+          onPressed: _bath),
+      const SizedBox(width: 8),
+      HavenButton(
+          label: '逗猫',
+          type: HavenButtonType.ghost,
+          height: 38,
+          onPressed: _play),
+      const SizedBox(width: 8),
+      HavenButton(
+          label: _sleeping ? '叫醒' : '睡觉',
+          type: HavenButtonType.ghost,
+          height: 38,
+          onPressed: _toggleSleep),
+      const SizedBox(width: 8),
+      HavenButton(
+          label: '打扫',
+          type: HavenButtonType.ghost,
+          height: 38,
+          onPressed: _sweep),
+      const SizedBox(width: 8),
+      HavenButton(
+          label: _poops.isEmpty ? '铲屎' : '铲屎 ×${_poops.length}',
+          type: HavenButtonType.ghost,
+          height: 38,
+          onPressed: _scoop),
+      const SizedBox(width: 8),
+      HavenButton(
+          label: '商城',
+          type: HavenButtonType.ghost,
+          height: 38,
+          onPressed: _openShop),
+    ];
+
+    return SizedBox(
+      height: 40,
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 2),
+        physics: const BouncingScrollPhysics(),
+        children: items,
       ),
     );
   }
@@ -758,14 +921,17 @@ class _HavenCatViewState extends State<HavenCatView>
   Widget _bar(String label, double value) {
     return Row(
       children: <Widget>[
-        SizedBox(width: 34, child: Text(label, style: HavenColors.small)),
-        const SizedBox(width: 6),
-        Expanded(child: HavenBar(value: value / 100, height: 7)),
-        const SizedBox(width: 8),
         SizedBox(
-          width: 30,
+            width: 22,
+            child: Text(label, style: HavenColors.small.copyWith(fontSize: 10))),
+        const SizedBox(width: 4),
+        Expanded(child: HavenBar(value: value / 100, height: 5)),
+        const SizedBox(width: 4),
+        SizedBox(
+          width: 20,
           child: Text('${value.round()}',
-              textAlign: TextAlign.right, style: HavenColors.small),
+              textAlign: TextAlign.right,
+              style: HavenColors.small.copyWith(fontSize: 10)),
         ),
       ],
     );
@@ -790,11 +956,12 @@ class _RoomPainter extends CustomPainter {
     required this.walkPhase,
     required this.breath,
     required this.jumpY,
-    required this.drag,
     required this.facingLeft,
     required this.stretchV,
     required this.reactKind,
     required this.reactT,
+    required this.poops,
+    required this.owned,
   });
 
   /// 0~1 归一化位置
@@ -811,11 +978,12 @@ class _RoomPainter extends CustomPainter {
 
   final double breath;
   final double jumpY;
-  final Offset drag;
   final bool facingLeft;
   final double stretchV;
   final String reactKind;
   final double reactT;
+  final List<Offset> poops;
+  final Set<String> owned;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -861,16 +1029,35 @@ class _RoomPainter extends CustomPainter {
     final int winH = 11;
     box(winX - 1, winY - 1, winW + 2, winH + 2, _CatColors.frame);
     box(winX, winY, winW, winH, _CatColors.sky);
+    // 天空分层：上淡蓝、下暖黄
+    box(winX, winY, winW, 2, const Color(0xFFE1EDF4));
+    box(winX, winY + winH - 3, winW, 3, const Color(0xFFF6EAD8));
+    // 太阳（慢慢呼吸）
+    box(winX + 8, winY + 2, 2, 2, const Color(0xFFFFE6A3));
     // 十字窗棂
     box(winX + winW ~/ 2, winY, 1, winH, _CatColors.frame);
     box(winX, winY + winH ~/ 2, winW, 1, _CatColors.frame);
-    // 云
+    // 两层云（速度不同，更有纵深）
     final int cloudX =
         winX + 1 + ((math.sin(ambient * math.pi * 2) * 0.5 + 0.5) * (winW - 4)).round();
     box(cloudX, winY + 2, 3, 1, const Color(0xFFFFFFFF));
     box(cloudX + 1, winY + 1, 2, 1, const Color(0xFFFFFFFF));
+    final int cloudX2 =
+        winX + 1 + ((math.sin(ambient * math.pi * 2 + 2.1) * 0.5 + 0.5) * (winW - 5)).round();
+    box(cloudX2, winY + 5, 2, 1, const Color(0xCCFFFFFF));
+    // 窗帘（两侧，轻轻摆）
+    final int curt = (math.sin(ambient * math.pi * 2) * 0.6).round();
+    box(winX - 2, winY, 1 + (curt > 0 ? 1 : 0), winH + 3, _CatColors.quilt);
+    box(winX + winW + 1, winY, 1 + (curt < 0 ? 1 : 0), winH + 3, _CatColors.quilt);
+    // 窗帘杆
+    box(winX - 3, winY - 1, winW + 6, 1, _CatColors.frame);
     // 窗台
     box(winX - 2, winY + winH + 1, winW + 4, 1, _CatColors.frame);
+    // 窗台角落的小盆栽（叶子轻摆）
+    final int leaf = (math.sin(ambient * math.pi * 2 + 0.7) * 0.8).round();
+    box(winX - 1, winY + winH, 3, 1, _CatColors.bedFrame); // 花盆
+    box(winX + leaf, winY + winH - 2, 1, 2, const Color(0xFF7FA36A));
+    box(winX + 1 - leaf, winY + winH - 3, 1, 2, const Color(0xFF9CBF86));
 
     // ── 挂钟（画右侧）───────────────────────────────────────────
     box(15, 2, 7, 7, _CatColors.frame);
@@ -960,6 +1147,10 @@ class _RoomPainter extends CustomPainter {
     box(treeX, treeY + 8, 7, 1, _CatColors.shelf);
     box(treeX + 1, treeY - 2, 5, 2, _CatColors.quilt);
     box(treeX + 2, treeY - 4, 3, 2, _CatColors.cream);
+    // 吊着的逗猫小球（左右轻摆）
+    final int dangle = (math.sin(ambient * math.pi * 4) * 1.6).round();
+    box(treeX + 3 + dangle, treeY - 3, 1, 1, _CatColors.outline); // 细线
+    box(treeX + 3 + dangle, treeY - 2, 2, 2, _CatColors.orange);  // 小球
 
     // ── 窗光落在地板上，慢慢呼吸 ───────────────────────────────
     final double light =
@@ -998,6 +1189,46 @@ class _RoomPainter extends CustomPainter {
     box(bx, by, 2, 2, _CatColors.orange);
     box(bx, by + 2, 2, 1, _CatColors.brown);
 
+    // ── 猫屎：没铲掉就留在地板上 ────────────────────────────────
+    for (final pp in poops) {
+      final double px0 = pp.dx * cols * u;
+      final double py0 = pp.dy * rows * u;
+      p.color = const Color(0xFF6B4A32);
+      canvas.drawRect(
+          Rect.fromLTWH(px0 - 1.2 * u, py0 - 1.4 * u, 2.4 * u, 1.5 * u), p);
+      p.color = const Color(0xFF8A6444);
+      canvas.drawRect(
+          Rect.fromLTWH(px0 - 0.7 * u, py0 - 2.0 * u, 1.3 * u, 0.8 * u), p);
+      p.color = const Color(0xFF573A26);
+      canvas.drawRect(
+          Rect.fromLTWH(px0 - 0.2 * u, py0 - 2.4 * u, 0.4 * u, 0.6 * u), p);
+    }
+
+    // ── 商城买到的东西 ────────────────────────────────────────
+    if (owned.contains('lamp')) {
+      final int lx = 4;
+      final int ly = floorY - 1;
+      box(lx, ly - 12, 1, 12, _CatColors.bedFrame);
+      box(lx - 1, ly - 14, 3, 3, const Color(0xFFFFE9A8));
+      box(lx - 2, ly - 13, 1, 1, const Color(0xFFFFD27F));
+      box(lx - 1, ly, 3, 1, _CatColors.bedFrame);
+    }
+    if (owned.contains('sofa')) {
+      final int sx = cols - 22;
+      final int sy = floorY + 4;
+      box(sx, sy, 14, 4, const Color(0xFFD8B48C));      // 靠背
+      box(sx, sy + 4, 14, 2, const Color(0xFFE3C39E));  // 坐垫
+      box(sx, sy + 6, 2, 2, _CatColors.bedFrame);
+      box(sx + 12, sy + 6, 2, 2, _CatColors.bedFrame);
+    }
+    if (owned.contains('toy')) {
+      // 彩色毛线球
+      final int tx = (0.72 * cols).round();
+      final int ty = floorY + 18;
+      box(tx, ty, 3, 3, const Color(0xFFB9C6E8));
+      box(tx + 1, ty + 1, 1, 1, const Color(0xFF8EA0D8));
+    }
+
     // ── 猫窝（睡觉趴在里面）─────────────────────────────────────
     final double nestCX = 0.20 * cols * u;
     final double nestCY = 0.76 * rows * u;
@@ -1009,8 +1240,8 @@ class _RoomPainter extends CustomPainter {
         Rect.fromLTWH(nestCX - 4.6 * u, nestCY - 1.4 * u, 9.2 * u, 3.2 * u), p);
 
     // ── 猫 ─────────────────────────────────────────────────────
-    final double cx = catPos.dx * cols * u + drag.dx;
-    final double cy = catPos.dy * rows * u + drag.dy + jumpY;
+    final double cx = catPos.dx * cols * u;
+    final double cy = catPos.dy * rows * u + jumpY;
     final double sw = 12.0 * u; // 猫宽约 12 格
     final double sh = sprite == null
         ? sw * 1.3
@@ -1046,6 +1277,12 @@ class _RoomPainter extends CustomPainter {
           canvas.translate(0, -r * u * 0.5);
           break;
       }
+    }
+
+    // 待机时轻轻晃一下（更有活气）
+    if (!walking && !sleeping) {
+      canvas.rotate(math.sin(ambient * math.pi * 2) * 0.008);
+      canvas.translate(math.sin(ambient * math.pi * 2) * u * 0.2, 0);
     }
 
     // 呼吸 + 伸懒腰（睡觉时改成缓慢的呼吸）
@@ -1085,6 +1322,19 @@ class _RoomPainter extends CustomPainter {
       // 精灵还没解码好时的占位
       p.color = _CatColors.cream;
       canvas.drawRect(dst, p);
+    }
+
+    // 商城买的围巾：绕在猫脖子上
+    if (owned.contains('scarf')) {
+      p.color = const Color(0xFFD9764F);
+      canvas.drawRect(
+          Rect.fromLTWH(dst.left + sw * 0.18, dst.top + sh * 0.60,
+              sw * 0.70, sh * 0.06),
+          p);
+      canvas.drawRect(
+          Rect.fromLTWH(dst.left + sw * 0.62, dst.top + sh * 0.60,
+              sw * 0.14, sh * 0.20),
+          p);
     }
 
     // ── 互动粒子 ────────────────────────────────────────────────
@@ -1180,10 +1430,11 @@ class _RoomPainter extends CustomPainter {
         oldDelegate.walkPhase != walkPhase ||
         oldDelegate.breath != breath ||
         oldDelegate.jumpY != jumpY ||
-        oldDelegate.drag != drag ||
         oldDelegate.facingLeft != facingLeft ||
         oldDelegate.stretchV != stretchV ||
         oldDelegate.reactKind != reactKind ||
-        oldDelegate.reactT != reactT;
+        oldDelegate.reactT != reactT ||
+        oldDelegate.poops.length != poops.length ||
+        oldDelegate.owned.length != owned.length;
   }
 }

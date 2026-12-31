@@ -143,7 +143,13 @@ class _HavenShellState extends State<HavenShell>
     // 猫猫页：房间要铺满全屏（除底部 dock），顶部品牌头折成 0 高
     final isCat = _index == 3;
 
-    return HavenBackground(
+    return PopScope<Object?>(
+      // 猫猫页占满屏幕（dock 隐藏）：系统返回键 = 回首页
+      canPop: !isCat,
+      onPopInvokedWithResult: (didPop, result) {
+        if (!didPop && isCat) _goTo(0);
+      },
+      child: HavenBackground(
       child: Stack(
         fit: StackFit.expand,
         children: <Widget>[
@@ -174,13 +180,13 @@ class _HavenShellState extends State<HavenShell>
                             HavenHomeView(onGo: _goTo),
                             const HavenDiaryView(),
                             const HavenMoodView(),
-                            const HavenCatView(),
+                            HavenCatView(onClose: () => _goTo(0)),
                             const HavenSyncView(),
                           ],
                         ),
                       ),
                     ),
-                    _buildDock(),
+                    if (!isCat) _buildDock(),
                   ],
                 ),
               ),
@@ -188,6 +194,7 @@ class _HavenShellState extends State<HavenShell>
           ),
         ],
       ),
+    ),
     );
   }
 
