@@ -133,7 +133,7 @@ class _CommentRow extends StatelessWidget {
                       ),
                       decoration: BoxDecoration(
                         color: DiaryPalette.vermilionWash,
-                        borderRadius: BorderRadius.circular(20),
+                        borderRadius: BorderRadius.circular(24),
                       ),
                       child: Text(
                         '我',
@@ -285,7 +285,7 @@ class _CommentComposerState extends State<_CommentComposer> {
           behavior: SnackBarBehavior.floating,
           duration: const Duration(seconds: 2),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(20),
           ),
         ),
       );
@@ -378,7 +378,7 @@ class _CommentComposerState extends State<_CommentComposer> {
   }
 
   static OutlineInputBorder _border(Color color) => OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(22),
         borderSide: BorderSide(color: color, width: 1.4),
       );
 }

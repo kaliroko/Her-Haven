@@ -182,7 +182,7 @@ class _DebugDialogState extends State<_DebugDialog> {
               margin: const EdgeInsets.symmetric(horizontal: 24),
               decoration: BoxDecoration(
                 color: AppTheme.cardColor,
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(22),
               ),
               padding: const EdgeInsets.fromLTRB(24, 20, 24, 12),
               child: Column(
@@ -213,20 +213,20 @@ class _DebugDialogState extends State<_DebugDialog> {
                           const TextStyle(color: AppTheme.textTertiary),
                       errorText: _errorText,
                       enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(16),
                         borderSide: BorderSide(
                           color: AppTheme.textTertiary
                               .withValues(alpha: 0.3),
                         ),
                       ),
                       focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(16),
                         borderSide: const BorderSide(
                           color: AppTheme.accentColor,
                         ),
                       ),
                       disabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(16),
                         borderSide: BorderSide(
                           color: AppTheme.textTertiary
                               .withValues(alpha: 0.15),
@@ -267,7 +267,7 @@ class _DebugDialogState extends State<_DebugDialog> {
                                   ? AppTheme.accentColor
                                       .withValues(alpha: 0.18)
                                   : AppTheme.surfaceColor,
-                              borderRadius: BorderRadius.circular(20),
+                              borderRadius: BorderRadius.circular(24),
                               border: Border.all(
                                 color: selected
                                     ? AppTheme.accentColor
@@ -312,14 +312,14 @@ class _DebugDialogState extends State<_DebugDialog> {
                           vertical: 10,
                         ),
                         enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(10),
+                          borderRadius: BorderRadius.circular(16),
                           borderSide: BorderSide(
                             color: AppTheme.textTertiary
                                 .withValues(alpha: 0.3),
                           ),
                         ),
                         focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(10),
+                          borderRadius: BorderRadius.circular(16),
                           borderSide: const BorderSide(
                             color: AppTheme.accentColor,
                           ),
@@ -385,7 +385,7 @@ class _DebugEntry extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 9),
         decoration: BoxDecoration(
           color: AppTheme.accentColor.withValues(alpha: 0.15),
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(24),
           border: Border.all(
             color: AppTheme.accentColor,
             width: 1.2,

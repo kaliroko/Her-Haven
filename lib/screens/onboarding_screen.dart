@@ -242,7 +242,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       builder: (ctx) => AlertDialog(
         backgroundColor: DiaryPalette.paper,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(22),
         ),
         title: Text(
           '打不开相册',
@@ -422,7 +422,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         backgroundColor: DiaryPalette.vermilionDeep,
         behavior: SnackBarBehavior.floating,
         duration: const Duration(seconds: 2),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       ),
     );
   }
@@ -568,7 +568,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           disabledBackgroundColor: DiaryPalette.vermilionDeep,
           elevation: 0,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(22),
           ),
         ),
         child: _busy
@@ -593,7 +593,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 
   static OutlineInputBorder _border(Color color) => OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(22),
         borderSide: BorderSide(color: color, width: 1.6),
       );
 }

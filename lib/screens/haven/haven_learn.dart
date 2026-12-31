@@ -50,14 +50,14 @@ class HavenLearnView extends StatelessWidget {
     final bottom = MediaQuery.paddingOf(context).bottom;
 
     return ListView(
-      padding: EdgeInsets.fromLTRB(20, 6, 20, 30 + bottom),
+      padding: EdgeInsets.fromLTRB(HavenSpace.page, 6, 20, 30 + bottom),
       physics: const BouncingScrollPhysics(
         parent: AlwaysScrollableScrollPhysics(),
       ),
       children: <Widget>[
         FadeUpIn(
           child: HavenSectionTitle(
-            title: 'Sapphic Care',
+            title: '女孩呵护指南',
             note: '女性呵护女性的科普，不替代医生',
           ),
         ),

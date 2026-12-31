@@ -23,12 +23,12 @@ class AppTheme {
   AppTheme._();
 
   // ── 品牌色 ─────────────────────────────────────────────────────────
-  /// 主色 —— 玫瑰（网页 --rose: #D17997）
-  static const Color primaryColor = Color(0xFFD17997);
+  /// 主色 —— 糖果玫瑰 #F290AE
+  static const Color primaryColor = Color(0xFFF290AE);
   /// 强调色 —— 与主色同源，保留旧名字给老界面用
-  static const Color accentColor = Color(0xFFD17997);
-  /// 第二强调色 —— 薰衣草（网页 --lavender: #8E7BB5）
-  static const Color lavenderColor = Color(0xFF8E7BB5);
+  static const Color accentColor = Color(0xFFF290AE);
+  /// 第二强调色 —— 淡薰衣草 #A98BE0
+  static const Color lavenderColor = Color(0xFFA98BE0);
   /// 危险 / 直播（网页里用玫瑰深一档）
   static const Color liveColor = Color(0xFFE05C7A);
   /// 警告 / 提示
@@ -37,25 +37,25 @@ class AppTheme {
   static const Color successColor = Color(0xFF5FB878);
 
   // ── 底色 ───────────────────────────────────────────────────────────
-  /// 页面底（网页 --bg-base）
-  static const Color backgroundColor = Color(0xFF0D0A10);
+  /// 页面底 —— 柔雾紫黑 #140F1A
+  static const Color backgroundColor = Color(0xFF140F1A);
   /// 表面（比底色亮一档：底栏、输入区）
-  static const Color surfaceColor = Color(0xFF16111A);
+  static const Color surfaceColor = Color(0xFF1E1727);
   /// 卡片（玻璃底下那一层实色）
-  static const Color cardColor = Color(0xFF1A1420);
+  static const Color cardColor = Color(0xFF241C2F);
   /// 更深的底
-  static const Color surfaceDimColor = Color(0xFF0A070D);
+  static const Color surfaceDimColor = Color(0xFF0F0B15);
 
   // ── 文字色 ─────────────────────────────────────────────────────────
   static const Color textPrimary = Color(0xFFFFFFFF);
-  static const Color textSecondary = Color(0xB3EAE5ED);
-  static const Color textTertiary = Color(0x66EAE5ED);
-  static const Color textDisabled = Color(0x33EAE5ED);
+  static const Color textSecondary = Color(0xB3F6F1FA);
+  static const Color textTertiary = Color(0x66F6F1FA);
+  static const Color textDisabled = Color(0x33F6F1FA);
 
   // ── 形状 ───────────────────────────────────────────────────────────
-  static const double _radiusCard = 12;
-  static const double _radiusField = 8;
-  static const double _radiusButton = 4;
+  static const double _radiusCard = 22;
+  static const double _radiusField = 14;
+  static const double _radiusButton = 12;
 
   // ══════════════════════════════════════════════════════════════════
   // 深色
@@ -118,7 +118,7 @@ class AppTheme {
       elevation: 0,
       centerTitle: false,
       titleTextStyle: TextStyle(
-        fontFamily: 'NotoSerifSC',
+        fontFamily: 'ZCOOLKuaiLe',
         fontSize: 20,
         fontWeight: FontWeight.w300,
         letterSpacing: 2,
@@ -145,7 +145,7 @@ class AppTheme {
       style: FilledButton.styleFrom(
         backgroundColor: primaryColor,
         foregroundColor: Colors.white,
-        disabledBackgroundColor: const Color(0x33D17997),
+        disabledBackgroundColor: const Color(0x33F290AE),
         disabledForegroundColor: textDisabled,
         elevation: 0,
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
@@ -233,7 +233,7 @@ class AppTheme {
         side: const BorderSide(color: Color(0x14FFFFFF)),
       ),
       titleTextStyle: const TextStyle(
-        fontFamily: 'NotoSerifSC',
+        fontFamily: 'ZCOOLKuaiLe',
         fontSize: 18,
         fontWeight: FontWeight.w300,
         letterSpacing: 1,
@@ -293,13 +293,13 @@ class AppTheme {
     ),
 
     textTheme: const TextTheme(
-      displayLarge: TextStyle(fontFamily: 'NotoSerifSC', fontSize: 48, fontWeight: FontWeight.w300, height: 1.2, letterSpacing: 2, color: textPrimary),
-      displayMedium: TextStyle(fontFamily: 'NotoSerifSC', fontSize: 40, fontWeight: FontWeight.w300, height: 1.25, letterSpacing: 2, color: textPrimary),
-      displaySmall: TextStyle(fontFamily: 'NotoSerifSC', fontSize: 34, fontWeight: FontWeight.w300, height: 1.3, letterSpacing: 2, color: textPrimary),
-      headlineLarge: TextStyle(fontFamily: 'NotoSerifSC', fontSize: 28, fontWeight: FontWeight.w300, height: 1.4, letterSpacing: 2, color: textPrimary),
-      headlineMedium: TextStyle(fontFamily: 'NotoSerifSC', fontSize: 24, fontWeight: FontWeight.w300, height: 1.4, letterSpacing: 2, color: textPrimary),
-      headlineSmall: TextStyle(fontFamily: 'NotoSerifSC', fontSize: 21, fontWeight: FontWeight.w300, height: 1.4, letterSpacing: 1.5, color: textPrimary),
-      titleLarge: TextStyle(fontFamily: 'NotoSerifSC', fontSize: 19, fontWeight: FontWeight.w300, height: 1.4, letterSpacing: 1, color: textPrimary),
+      displayLarge: TextStyle(fontFamily: 'ZCOOLKuaiLe', fontSize: 48, fontWeight: FontWeight.w300, height: 1.2, letterSpacing: 2, color: textPrimary),
+      displayMedium: TextStyle(fontFamily: 'ZCOOLKuaiLe', fontSize: 40, fontWeight: FontWeight.w300, height: 1.25, letterSpacing: 2, color: textPrimary),
+      displaySmall: TextStyle(fontFamily: 'ZCOOLKuaiLe', fontSize: 34, fontWeight: FontWeight.w300, height: 1.3, letterSpacing: 2, color: textPrimary),
+      headlineLarge: TextStyle(fontFamily: 'ZCOOLKuaiLe', fontSize: 28, fontWeight: FontWeight.w300, height: 1.4, letterSpacing: 2, color: textPrimary),
+      headlineMedium: TextStyle(fontFamily: 'ZCOOLKuaiLe', fontSize: 24, fontWeight: FontWeight.w300, height: 1.4, letterSpacing: 2, color: textPrimary),
+      headlineSmall: TextStyle(fontFamily: 'ZCOOLKuaiLe', fontSize: 21, fontWeight: FontWeight.w300, height: 1.4, letterSpacing: 1.5, color: textPrimary),
+      titleLarge: TextStyle(fontFamily: 'ZCOOLKuaiLe', fontSize: 19, fontWeight: FontWeight.w300, height: 1.4, letterSpacing: 1, color: textPrimary),
       titleMedium: TextStyle(fontFamily: 'PingFang SC', fontSize: 15, fontWeight: FontWeight.w500, height: 1.5, letterSpacing: 0.5, color: textPrimary),
       titleSmall: TextStyle(fontFamily: 'PingFang SC', fontSize: 13.5, fontWeight: FontWeight.w500, height: 1.5, letterSpacing: 0.5, color: textPrimary),
       bodyLarge: TextStyle(fontFamily: 'PingFang SC', fontSize: 15, fontWeight: FontWeight.w400, height: 1.75, letterSpacing: 0.3, color: Color(0xFFEAE5ED)),
@@ -315,12 +315,12 @@ class AppTheme {
   // 浅色 —— 同一套语言的「日光玻璃」
   // ══════════════════════════════════════════════════════════════════
 
-  static const Color lightBackgroundColor = Color(0xFFF6F2F5);
+  static const Color lightBackgroundColor = Color(0xFFFFF7FA);
   static const Color lightSurfaceColor = Color(0xFFFFFFFF);
   static const Color lightCardColor = Color(0xFFFFFFFF);
-  static const Color lightTextPrimary = Color(0xFF1C1620);
-  static const Color lightTextSecondary = Color(0xB31C1620);
-  static const Color lightTextTertiary = Color(0x8A1C1620);
+  static const Color lightTextPrimary = Color(0xFF2B2133);
+  static const Color lightTextSecondary = Color(0xB32B2133);
+  static const Color lightTextTertiary = Color(0x8A2B2133);
 
   static final ThemeData lightTheme = ThemeData(
     useMaterial3: true,
@@ -330,12 +330,12 @@ class AppTheme {
     fontFamily: 'PingFang SC',
 
     colorScheme: const ColorScheme.light(
-      primary: Color(0xFFB04264),
+      primary: Color(0xFFE2577F),
       onPrimary: Colors.white,
-      primaryContainer: Color(0xFFF7D9E2),
+      primaryContainer: Color(0xFFFFE3ED),
       onPrimaryContainer: Color(0xFF3E0C1C),
 
-      secondary: Color(0xFF6B5A8E),
+      secondary: Color(0xFF8A6BCB),
       onSecondary: Colors.white,
       secondaryContainer: Color(0xFFE7E0F5),
       onSecondaryContainer: Color(0xFF241B36),
@@ -378,7 +378,7 @@ class AppTheme {
       elevation: 0,
       centerTitle: false,
       titleTextStyle: TextStyle(
-        fontFamily: 'NotoSerifSC',
+        fontFamily: 'ZCOOLKuaiLe',
         fontSize: 20,
         fontWeight: FontWeight.w300,
         letterSpacing: 2,
@@ -482,7 +482,7 @@ class AppTheme {
         side: const BorderSide(color: Color(0x141C1620)),
       ),
       titleTextStyle: const TextStyle(
-        fontFamily: 'NotoSerifSC',
+        fontFamily: 'ZCOOLKuaiLe',
         fontSize: 18,
         fontWeight: FontWeight.w300,
         letterSpacing: 1,
@@ -541,13 +541,13 @@ class AppTheme {
     ),
 
     textTheme: const TextTheme(
-      displayLarge: TextStyle(fontFamily: 'NotoSerifSC', fontSize: 48, fontWeight: FontWeight.w300, height: 1.2, letterSpacing: 2, color: lightTextPrimary),
-      displayMedium: TextStyle(fontFamily: 'NotoSerifSC', fontSize: 40, fontWeight: FontWeight.w300, height: 1.25, letterSpacing: 2, color: lightTextPrimary),
-      displaySmall: TextStyle(fontFamily: 'NotoSerifSC', fontSize: 34, fontWeight: FontWeight.w300, height: 1.3, letterSpacing: 2, color: lightTextPrimary),
-      headlineLarge: TextStyle(fontFamily: 'NotoSerifSC', fontSize: 28, fontWeight: FontWeight.w300, height: 1.4, letterSpacing: 2, color: lightTextPrimary),
-      headlineMedium: TextStyle(fontFamily: 'NotoSerifSC', fontSize: 24, fontWeight: FontWeight.w300, height: 1.4, letterSpacing: 2, color: lightTextPrimary),
-      headlineSmall: TextStyle(fontFamily: 'NotoSerifSC', fontSize: 21, fontWeight: FontWeight.w300, height: 1.4, letterSpacing: 1.5, color: lightTextPrimary),
-      titleLarge: TextStyle(fontFamily: 'NotoSerifSC', fontSize: 19, fontWeight: FontWeight.w300, height: 1.4, letterSpacing: 1, color: lightTextPrimary),
+      displayLarge: TextStyle(fontFamily: 'ZCOOLKuaiLe', fontSize: 48, fontWeight: FontWeight.w300, height: 1.2, letterSpacing: 2, color: lightTextPrimary),
+      displayMedium: TextStyle(fontFamily: 'ZCOOLKuaiLe', fontSize: 40, fontWeight: FontWeight.w300, height: 1.25, letterSpacing: 2, color: lightTextPrimary),
+      displaySmall: TextStyle(fontFamily: 'ZCOOLKuaiLe', fontSize: 34, fontWeight: FontWeight.w300, height: 1.3, letterSpacing: 2, color: lightTextPrimary),
+      headlineLarge: TextStyle(fontFamily: 'ZCOOLKuaiLe', fontSize: 28, fontWeight: FontWeight.w300, height: 1.4, letterSpacing: 2, color: lightTextPrimary),
+      headlineMedium: TextStyle(fontFamily: 'ZCOOLKuaiLe', fontSize: 24, fontWeight: FontWeight.w300, height: 1.4, letterSpacing: 2, color: lightTextPrimary),
+      headlineSmall: TextStyle(fontFamily: 'ZCOOLKuaiLe', fontSize: 21, fontWeight: FontWeight.w300, height: 1.4, letterSpacing: 1.5, color: lightTextPrimary),
+      titleLarge: TextStyle(fontFamily: 'ZCOOLKuaiLe', fontSize: 19, fontWeight: FontWeight.w300, height: 1.4, letterSpacing: 1, color: lightTextPrimary),
       titleMedium: TextStyle(fontFamily: 'PingFang SC', fontSize: 15, fontWeight: FontWeight.w500, height: 1.5, letterSpacing: 0.5, color: lightTextPrimary),
       titleSmall: TextStyle(fontFamily: 'PingFang SC', fontSize: 13.5, fontWeight: FontWeight.w500, height: 1.5, letterSpacing: 0.5, color: lightTextPrimary),
       bodyLarge: TextStyle(fontFamily: 'PingFang SC', fontSize: 15, fontWeight: FontWeight.w400, height: 1.75, letterSpacing: 0.3, color: lightTextPrimary),

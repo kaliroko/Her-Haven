@@ -113,9 +113,23 @@ class HavenSectionTitle extends StatelessWidget {
     return Padding(
       padding: padding,
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.baseline,
-        textBaseline: TextBaseline.alphabetic,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: <Widget>[
+          Container(
+            width: 8,
+            height: 8,
+            margin: const EdgeInsets.only(right: 8, bottom: 2),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: HavenColors.rose,
+              boxShadow: <BoxShadow>[
+                BoxShadow(
+                  color: HavenColors.rose.withValues(alpha: 0.5),
+                  blurRadius: 8,
+                ),
+              ],
+            ),
+          ),
           Flexible(
             child: Text(
               title,
@@ -275,9 +289,9 @@ class HavenButton extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
               fontFamily: HavenColors.sans,
-              fontSize: 13,
+              fontSize: 13.5,
               height: 1.2,
-              letterSpacing: 1,
+              letterSpacing: 0.4,
               color: fg,
             ),
           ),
@@ -297,7 +311,7 @@ class HavenButton extends StatelessWidget {
           color: gradient == null ? bg : null,
           gradient: gradient,
           border: border,
-          borderRadius: BorderRadius.circular(HavenColors.radiusChip),
+          borderRadius: BorderRadius.circular(HavenColors.radiusPill),
         ),
         child: content,
       ),
@@ -306,7 +320,7 @@ class HavenButton extends StatelessWidget {
     if (isPrimary) {
       box = DecoratedBox(
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(HavenColors.radiusChip),
+          borderRadius: BorderRadius.circular(HavenColors.radiusPill),
           boxShadow: <BoxShadow>[
             BoxShadow(
               color: HavenColors.rose.withValues(alpha: enabled ? 0.28 : 0.0),
@@ -369,7 +383,7 @@ class HavenChip extends StatelessWidget {
       ),
       decoration: BoxDecoration(
         color: bg,
-        borderRadius: BorderRadius.circular(HavenColors.radiusChip),
+        borderRadius: BorderRadius.circular(HavenColors.radiusPill),
         border: Border.all(color: borderColor),
       ),
       child: Text(
@@ -707,7 +721,7 @@ class HavenBar extends StatelessWidget {
   }
 }
 
-/// .tip —— 左侧一根玫瑰竖线的提示卡
+/// 小提示气泡 —— 圆形糖果徽标 + 奶油玻璃卡片
 class HavenTip extends StatelessWidget {
   const HavenTip({super.key, required this.title, required this.body});
 
@@ -717,21 +731,32 @@ class HavenTip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(HavenSpace.lg),
       decoration: BoxDecoration(
+        color: HavenColors.glass,
         borderRadius: BorderRadius.circular(HavenColors.radiusCard),
-        border: Border.all(color: HavenColors.hairline),
+        border: Border.all(color: HavenColors.glassBorder),
+        boxShadow: HavenColors.glassShadow(lift: 0.6),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Container(
-            width: 1,
-            height: 16,
-            margin: const EdgeInsets.only(top: 4),
-            color: HavenColors.rose,
+            width: 34,
+            height: 34,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: <Color>[HavenColors.rose, HavenColors.lavender],
+              ),
+            ),
+            child: const Icon(Icons.auto_awesome_rounded,
+                size: 17, color: Colors.white),
           ),
-          const SizedBox(width: 16),
+          const SizedBox(width: HavenSpace.sm),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -740,13 +765,13 @@ class HavenTip extends StatelessWidget {
                 Text(
                   title,
                   style: TextStyle(
-                    fontFamily: HavenColors.sans,
-                    fontSize: 13.5,
-                    letterSpacing: 1,
+                    fontFamily: HavenColors.serif,
+                    fontSize: 14.5,
+                    letterSpacing: 0.8,
                     color: HavenColors.inkStrong,
                   ),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: HavenSpace.xs),
                 Text(body, style: HavenColors.body),
               ],
             ),
@@ -765,6 +790,7 @@ class HavenMiniCard extends StatelessWidget {
     required this.title,
     required this.subtitle,
     required this.onTap,
+    this.icon,
   });
 
   final String index;
@@ -772,51 +798,84 @@ class HavenMiniCard extends StatelessWidget {
   final String subtitle;
   final VoidCallback onTap;
 
+  /// 右侧/左上角的糖果甜甜小图标（可选）
+  final IconData? icon;
+
   @override
   Widget build(BuildContext context) {
     return SpringTap(
       onTap: onTap,
       pressedScale: 0.97,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
         decoration: BoxDecoration(
           color: HavenColors.glass,
           borderRadius: BorderRadius.circular(HavenColors.radiusSm),
           border: Border.all(color: HavenColors.glassBorder),
+          boxShadow: HavenColors.glassShadow(lift: 0.5),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            Text(
-              index,
-              style: TextStyle(
-                fontFamily: HavenColors.serif,
-                fontSize: 11,
-                letterSpacing: 1,
-                color: HavenColors.rose,
-              ),
+            Row(
+              children: <Widget>[
+                Container(
+                  width: 30,
+                  height: 30,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: HavenColors.roseWash,
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: HavenColors.roseEdge.withValues(alpha: 0.35),
+                    ),
+                  ),
+                  child: icon == null
+                      ? Text(
+                          index,
+                          style: TextStyle(
+                            fontFamily: HavenColors.serif,
+                            fontSize: 12,
+                            color: HavenColors.rose,
+                          ),
+                        )
+                      : Icon(icon, size: 16, color: HavenColors.rose),
+                ),
+                const Spacer(),
+                if (icon == null)
+                  Text(
+                    index,
+                    style: TextStyle(
+                      fontFamily: HavenColors.serif,
+                      fontSize: 11,
+                      letterSpacing: 1,
+                      color: HavenColors.inkGhost,
+                    ),
+                  ),
+              ],
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: HavenSpace.sm),
             Text(
               title,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontFamily: HavenColors.sans,
-                fontSize: 14,
-                letterSpacing: 1,
+                fontFamily: HavenColors.serif,
+                fontSize: 16,
+                letterSpacing: 0.5,
                 color: HavenColors.inkStrong,
               ),
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: HavenSpace.xxs),
             Text(
               subtitle,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 fontFamily: HavenColors.sans,
-                fontSize: 11.5,
+                fontSize: 12,
+                letterSpacing: 0.3,
                 color: HavenColors.inkFaint,
               ),
             ),
@@ -1046,8 +1105,11 @@ class _FadeUpInState extends State<FadeUpIn>
         return Opacity(
           opacity: v.clamp(0.0, 1.0),
           child: Transform.translate(
-            offset: Offset(0, 10 * (1 - v)),
-            child: child,
+            offset: Offset(0, 14 * (1 - v)),
+            child: Transform.scale(
+              scale: 0.97 + 0.03 * v,
+              child: child,
+            ),
           ),
         );
       },
@@ -1224,7 +1286,7 @@ class _DanmakuFloatState extends State<DanmakuFloat>
                     ),
                     decoration: BoxDecoration(
                       color: Colors.black.withValues(alpha: 0.6),
-                      borderRadius: BorderRadius.circular(20),
+                      borderRadius: BorderRadius.circular(24),
                       border: Border.all(
                         color: HavenColors.rose.withValues(alpha: 0.3),
                       ),
@@ -1436,20 +1498,20 @@ class _MoeImagePanelState extends State<MoeImagePanel>
               onTap: _refresh,
               pressedScale: 0.94,
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                 decoration: BoxDecoration(
-                  color: Colors.black.withValues(alpha: 0.5),
-                  borderRadius: BorderRadius.circular(2),
+                  color: Colors.black.withValues(alpha: 0.42),
+                  borderRadius: BorderRadius.circular(HavenColors.radiusPill),
                   border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.2),
+                    color: Colors.white.withValues(alpha: 0.22),
                   ),
                 ),
                 child: const Text(
                   '换一张',
                   style: TextStyle(
                     fontFamily: HavenColors.sans,
-                    fontSize: 11,
-                    letterSpacing: 1,
+                    fontSize: 11.5,
+                    letterSpacing: 0.6,
                     color: Colors.white,
                   ),
                 ),
@@ -1468,7 +1530,7 @@ class MoeAvatar extends StatelessWidget {
     super.key,
     required this.seed,
     this.size = 48,
-    this.radius = 4,
+    this.radius = 18,
     this.circular = false,
   });
 

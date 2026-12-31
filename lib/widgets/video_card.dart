@@ -18,16 +18,16 @@ class VideoCard extends StatelessWidget {
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(18),
         onTap: onTap,
         splashColor: AppTheme.accentColor.withValues(alpha: 0.15),
         highlightColor: AppTheme.accentColor.withValues(alpha: 0.08),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(18),
           child: Container(
             decoration: BoxDecoration(
               color: AppTheme.cardColor,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(18),
               border: Border.all(color: Colors.white.withValues(alpha: 0.06), width: 1),
             ),
             child: Column(

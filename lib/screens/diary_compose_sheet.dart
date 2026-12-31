@@ -233,7 +233,7 @@ class _DiaryComposeSheetState extends State<DiaryComposeSheet>
         behavior: SnackBarBehavior.floating,
         duration: const Duration(seconds: 2),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(20),
         ),
       ),
     );
@@ -309,7 +309,7 @@ class _DiaryComposeSheetState extends State<DiaryComposeSheet>
       constraints: BoxConstraints(maxHeight: maxHeight),
       decoration: BoxDecoration(
         color: DiaryPalette.paper,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       clipBehavior: Clip.antiAlias,
       child: SafeArea(
@@ -370,7 +370,7 @@ class _DiaryComposeSheetState extends State<DiaryComposeSheet>
             height: 4.5,
             decoration: BoxDecoration(
               color: DiaryPalette.paperEdge,
-              borderRadius: BorderRadius.circular(4),
+              borderRadius: BorderRadius.circular(12),
             ),
           ),
         ),
@@ -756,7 +756,7 @@ class _DiaryComposeSheetState extends State<DiaryComposeSheet>
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: DiaryPalette.paperDim,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(18),
           border: Border.all(
             color: DiaryPalette.paperEdge,
             style: BorderStyle.solid,
@@ -778,7 +778,7 @@ class _DiaryComposeSheetState extends State<DiaryComposeSheet>
       fit: StackFit.expand,
       children: [
         ClipRRect(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(18),
           child: Image.file(
             File(_images[index]),
             fit: BoxFit.cover,
@@ -829,7 +829,7 @@ class _DiaryComposeSheetState extends State<DiaryComposeSheet>
                 foregroundColor: DiaryPalette.onVermilion,
                 disabledBackgroundColor: DiaryPalette.vermilionDeep,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(15),
+                  borderRadius: BorderRadius.circular(20),
                 ),
                 elevation: 0,
               ),
@@ -866,7 +866,7 @@ class _DiaryComposeSheetState extends State<DiaryComposeSheet>
   }
 
   static OutlineInputBorder _fieldBorder(Color color) => OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(20),
         borderSide: BorderSide(color: color, width: 1.4),
       );
 }

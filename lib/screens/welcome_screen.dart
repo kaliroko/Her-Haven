@@ -320,7 +320,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
           HavenColors.rose,
           t,
         ),
-        borderRadius: BorderRadius.circular(4),
+        borderRadius: BorderRadius.circular(12),
       ),
     );
   }

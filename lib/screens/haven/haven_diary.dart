@@ -242,7 +242,7 @@ class _HavenDiaryViewState extends State<HavenDiaryView>
 
   Widget _buildEmptyTimeline() {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 36, 20, 20),
+      padding: const EdgeInsets.fromLTRB(HavenSpace.page, 36, 20, 20),
       child: Column(
         children: <Widget>[
           Icon(
@@ -271,7 +271,7 @@ class _HavenDiaryViewState extends State<HavenDiaryView>
 
   Widget _buildHeader(DiaryProvider provider) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 6, 20, 0),
+      padding: const EdgeInsets.fromLTRB(HavenSpace.page, 6, 20, 0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
@@ -366,7 +366,7 @@ class _HavenDiaryViewState extends State<HavenDiaryView>
       context,
       maxHeightFactor: 0.92,
       header: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 4, 20, 0),
+        padding: const EdgeInsets.fromLTRB(HavenSpace.page, 4, 20, 0),
         child: Row(
           children: <Widget>[
             Expanded(
@@ -377,7 +377,7 @@ class _HavenDiaryViewState extends State<HavenDiaryView>
         ),
       ),
       scroller: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 30),
+        padding: const EdgeInsets.fromLTRB(HavenSpace.page, 16, 20, 30),
         child: _PrivateDiarySheet(onSaved: _onPrivateSaved),
       ),
     );

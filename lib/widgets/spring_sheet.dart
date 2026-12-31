@@ -14,6 +14,7 @@ library;
 import 'package:flutter/material.dart';
 import 'package:flutter/physics.dart';
 
+import '../theme/haven.dart';
 import '../theme/diary_palette.dart';
 
 /// 弹出物理弹窗。返回的 Future 在弹窗关闭时完成。
@@ -205,7 +206,7 @@ class _SpringSheetState extends State<SpringSheet>
       constraints: BoxConstraints(maxHeight: maxHeight),
       decoration: BoxDecoration(
         color: DiaryPalette.paper,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(HavenColors.radiusCard)),
       ),
       clipBehavior: Clip.antiAlias,
       child: SafeArea(
@@ -245,7 +246,7 @@ class _SpringSheetState extends State<SpringSheet>
             height: 4.5,
             decoration: BoxDecoration(
               color: DiaryPalette.paperEdge,
-              borderRadius: BorderRadius.circular(4),
+              borderRadius: BorderRadius.circular(HavenColors.radiusPill),
             ),
           ),
         ),

@@ -70,7 +70,7 @@ class DiaryPalette {
   static Color get vermilion => HavenColors.rose;
   static Color get vermilionDeep => HavenColors.roseDeep;
   static Color get vermilionWash => HavenColors.roseWash;
-  static Color get onVermilion => HavenColors.onRose;
+  static Color get onVermilion => const Color(0xFFFFFFFF);
 
   // ══════════════════════════════════════════════════════════════════
   // 底色上的字
@@ -102,7 +102,7 @@ class DiaryPalette {
   ///
   /// ★ 打包的是子集版（只含 UI 固定文案），用户输入的正文走系统字库。
   ///   完整 Noto Serif SC 有 24MB，全量打包 APK 直接爆。
-  static const String brush = 'NotoSerifSC';
+  static const String brush = 'ZCOOLKuaiLe';
 
   /// 无衬线体 —— 标签、按钮、正文小字。
   ///

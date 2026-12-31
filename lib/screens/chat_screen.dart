@@ -246,7 +246,7 @@ class _ChatScreenState extends State<ChatScreen>
       SnackBar(
         content: Text(msg),
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
       ),
     );
   }
@@ -481,7 +481,7 @@ class _ChatScreenState extends State<ChatScreen>
       context: context,
       backgroundColor: _kBarBg,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       builder: (ctx) => SafeArea(
         child: Wrap(
@@ -746,7 +746,7 @@ class _ChatScreenState extends State<ChatScreen>
       context: context,
       backgroundColor: _kBarBg,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       builder: (ctx) => SafeArea(
         child: Column(
@@ -804,7 +804,7 @@ class _ChatScreenState extends State<ChatScreen>
       builder: (ctx) => AlertDialog(
         backgroundColor: _kBarBg,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(22),
         ),
         title: const Text('撤回消息',
             style: TextStyle(color: Colors.white, fontSize: 16)),
@@ -1036,7 +1036,7 @@ class _ChatScreenState extends State<ChatScreen>
                   filled: true,
                   fillColor: _kInputBg,
                   border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(20),
                     borderSide: BorderSide.none,
                   ),
                 ),
@@ -1059,7 +1059,7 @@ class _ChatScreenState extends State<ChatScreen>
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     decoration: BoxDecoration(
                       color: _kSendBtn,
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(20),
                     ),
                     alignment: Alignment.center,
                     child: const Text('完成',
@@ -1223,11 +1223,11 @@ class _ChatScreenState extends State<ChatScreen>
                   contentPadding: const EdgeInsets.symmetric(
                       horizontal: 16, vertical: 16),
                   border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(18),
                     borderSide: BorderSide.none,
                   ),
                   focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(18),
                     borderSide:
                         BorderSide(color: _kSendBtn, width: 1.5),
                   ),
@@ -1241,7 +1241,7 @@ class _ChatScreenState extends State<ChatScreen>
                   child: Container(
                     decoration: BoxDecoration(
                       color: _kSendBtn,
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(18),
                     ),
                     alignment: Alignment.center,
                     child: const Text('开始聊天',
@@ -1361,7 +1361,7 @@ class _ChatScreenState extends State<ChatScreen>
       padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
       decoration: BoxDecoration(
         color: _kBarBg,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(24),
         border: Border.all(
           color: Colors.white.withValues(alpha: 0.08),
           width: 0.8,
@@ -1510,7 +1510,7 @@ class _ChatScreenState extends State<ChatScreen>
       padding: const EdgeInsets.all(6),
       decoration: BoxDecoration(
         color: _kBarBg,
-        borderRadius: BorderRadius.circular(26),
+        borderRadius: BorderRadius.circular(24),
         border: Border.all(
           color: Colors.white.withValues(alpha: 0.08),
           width: 0.8,
@@ -1535,7 +1535,7 @@ class _ChatScreenState extends State<ChatScreen>
                 child: Container(
                   decoration: BoxDecoration(
                     color: _kInputBg,
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: BorderRadius.circular(24),
                   ),
                   padding: const EdgeInsets.symmetric(horizontal: 2),
                   constraints: const BoxConstraints(minHeight: 42),
@@ -1880,7 +1880,7 @@ class _DateSeparator extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
           decoration: BoxDecoration(
             color: Colors.black.withValues(alpha: 0.25),
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(16),
           ),
           child: Text(_label,
               style: const TextStyle(color: Colors.white60, fontSize: 11)),
@@ -1966,7 +1966,7 @@ class _ReplyPreview extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(12, 8, 4, 8),
       decoration: BoxDecoration(
         color: _kInputBg,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(18),
         border: Border(
           left: BorderSide(color: _kSendBtn, width: 3),
         ),
@@ -2258,8 +2258,8 @@ class _Bubble extends StatelessWidget {
 
   /// 朝说话人那侧收窄底角 → 视觉上指着发送者
   static BorderRadius _radiusFor(bool isMine) => BorderRadius.only(
-        topLeft: const Radius.circular(18),
-        topRight: const Radius.circular(18),
+        topLeft: const Radius.circular(22),
+        topRight: const Radius.circular(22),
         bottomLeft: Radius.circular(isMine ? 18 : 5),
         bottomRight: Radius.circular(isMine ? 5 : 18),
       );
@@ -2273,7 +2273,7 @@ class _Bubble extends StatelessWidget {
         color: isMine
             ? Colors.black.withValues(alpha: 0.10)
             : Colors.white.withValues(alpha: 0.06),
-        borderRadius: BorderRadius.circular(9),
+        borderRadius: BorderRadius.circular(14),
         border: Border(
           left: BorderSide(
             color: isMine ? DiaryPalette.vermilionDeep : _kAccent,
@@ -2341,7 +2341,7 @@ class _Bubble extends StatelessWidget {
 
   Widget _buildImage(BuildContext context) {
     return ClipRRect(
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(20),
       child: Stack(
         children: [
           ConstrainedBox(
@@ -2385,7 +2385,7 @@ class _Bubble extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
               decoration: BoxDecoration(
                 color: Colors.black.withValues(alpha: 0.55),
-                borderRadius: BorderRadius.circular(9),
+                borderRadius: BorderRadius.circular(14),
               ),
               child: Text(
                 time,

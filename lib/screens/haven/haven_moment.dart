@@ -58,7 +58,7 @@ class _HavenMomentViewState extends State<HavenMomentView> {
       context,
       maxHeightFactor: 0.94,
       header: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 4, 20, 0),
+        padding: const EdgeInsets.fromLTRB(HavenSpace.page, 4, 20, 0),
         child: Row(
           children: <Widget>[
             Expanded(
@@ -69,7 +69,7 @@ class _HavenMomentViewState extends State<HavenMomentView> {
         ),
       ),
       scroller: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 30),
+        padding: const EdgeInsets.fromLTRB(HavenSpace.page, 16, 20, 30),
         child: _MomentSheet(onSaved: _onSaved),
       ),
     );
@@ -115,14 +115,14 @@ class _HavenMomentViewState extends State<HavenMomentView> {
     final bottom = MediaQuery.paddingOf(context).bottom;
 
     return ListView(
-      padding: EdgeInsets.fromLTRB(20, 6, 20, 30 + bottom),
+      padding: EdgeInsets.fromLTRB(HavenSpace.page, 6, 20, 30 + bottom),
       physics: const BouncingScrollPhysics(
         parent: AlwaysScrollableScrollPhysics(),
       ),
       children: <Widget>[
         FadeUpIn(
           child: HavenSectionTitle(
-            title: 'Her Pleasure',
+            title: '她的欢愉',
             note: '自慰记录 · 仅本机',
           ),
         ),

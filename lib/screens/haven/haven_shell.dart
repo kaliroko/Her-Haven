@@ -1,17 +1,16 @@
-/// Her Haven 主壳 —— 网页顶栏 + 标签页的 1:1 移动端译本
+/// 主壳 —— 「云朵奶油 · 甜玻璃」风格（不再照搬原型网页的顶部文字标签）
 ///
-/// 网页结构：
-///   .topbar → .brand（Her Haven / SAPPHIC · 专属空间）+ .tabs（横向可滚动的文字标签）
-///   main    → 若干 .view，同一时刻只有一个 active
+/// 结构：
+///   顶部只留品牌字「Her Haven / SAPPHIC · 专属空间」，滚动时自动折起；
+///   底部是一条悬浮的圆角玻璃 dock —— 图标 + 短标签，选中时糖果色药丸
+///   用弹簧滑过去，单手拇指就能切换 6 个模块。
 ///
-/// 这一版把「视图切换」换成了 MD3 的 fade-through：
+/// 视图切换仍是 MD3 fade-through：
 ///   旧页 30% 时长淡出 → 新页在剩下 70% 里淡入并上移 8px，
-///   不再做整页透明度下压，也不会横滑 —— 暗色下这样更稳、更贵。
+///   暗色下更稳、更贵；已访问过的页面才保留在树里，视频不会偷拉流。
 ///
-/// 滚动联动：
-///   往下滚 72px 之内，品牌字会被慢慢折起来（高度 + 透明度一起收），
-///   标签栏留在原地不动；底部一条 1px 的玫瑰线跟着当前页的滚动进度走。
-///   这些状态走 ValueNotifier，只重绘头部，不会连累整页。
+/// 滚动联动：往下滚 72px 之内品牌字慢慢折起（高度 + 透明度一起收），
+/// 状态走 ValueNotifier，只重绘头部，不连累整页。
 library;
 
 import 'package:flutter/material.dart';
@@ -21,14 +20,14 @@ import '../../theme/haven.dart';
 import '../../widgets/haven_widgets.dart';
 import '../../widgets/spring_tap.dart';
 import '../swipe_video_screen.dart';
-import 'haven_breathe.dart';
 import 'haven_diary.dart';
 import 'haven_home.dart';
 import 'haven_learn.dart';
 import 'haven_moment.dart';
 import 'haven_sync.dart';
 
-/// 标签顺序 —— 网页的 6 个模块 + App 原有的「影像」视频流
+/// 标签顺序 —— 6 个模块 + 原有的「影音」视频流
+/// （呼吸放松已按需求移除，腾出一个标签位，导航更轻松）
 const List<String> kHavenTabs = <String>[
   '首页',
   '私语',
@@ -36,7 +35,16 @@ const List<String> kHavenTabs = <String>[
   '影音',
   '同频',
   '瑟瑟科普',
-  '结束放松',
+];
+
+/// 底部悬浮dock 的图标（顺序与 kHavenTabs 对应）
+const List<IconData> kHavenTabIcons = <IconData>[
+  Icons.favorite_rounded,
+  Icons.edit_rounded,
+  Icons.self_improvement_rounded,
+  Icons.play_circle_fill_rounded,
+  Icons.people_alt_rounded,
+  Icons.menu_book_rounded,
 ];
 
 /// 视频页不参与「滚动折头」——它本身是整页手势区，折叠会打架
@@ -68,19 +76,7 @@ class _HavenShellState extends State<HavenShell>
   /// 0 = 顶部展开，1 = 品牌完全折起
   final ValueNotifier<double> _collapse = ValueNotifier<double>(0);
 
-  /// 当前页的滚动进度 0~1，喂给底部那根玫瑰线
-  final ValueNotifier<double> _progress = ValueNotifier<double>(0);
-
   bool _precached = false;
-
-  /// 标签栏 + 进度线只建一次：滚动折头时只重建品牌区，TabBar 不跟每帧重建
-  late final Widget _tabsBlock = Column(
-    mainAxisSize: MainAxisSize.min,
-    children: <Widget>[
-      _buildTabs(),
-      _buildProgressLine(),
-    ],
-  );
 
   @override
   void initState() {
@@ -106,7 +102,6 @@ class _HavenShellState extends State<HavenShell>
     _tab.removeListener(_onTabChanged);
     _tab.dispose();
     _collapse.dispose();
-    _progress.dispose();
     _restoreSystemUi();
     super.dispose();
   }
@@ -122,7 +117,6 @@ class _HavenShellState extends State<HavenShell>
 
     setState(() => _index = next);
     _collapse.value = 0;
-    _progress.value = 0;
 
     // 视频页进沉浸式全屏；其余页面回到边到边
     if (next == _kVideoTab) {
@@ -167,9 +161,6 @@ class _HavenShellState extends State<HavenShell>
     final t = (raw * 24).roundToDouble() / 24;
     if ((_collapse.value - t).abs() > 0.001) _collapse.value = t;
 
-    final max = n.metrics.maxScrollExtent;
-    final p = max > 8 ? (n.metrics.pixels / max).clamp(0.0, 1.0) : 0.0;
-    if ((_progress.value - p).abs() > 0.003) _progress.value = p;
     return false;
   }
 
@@ -209,9 +200,7 @@ class _HavenShellState extends State<HavenShell>
                     heightFactor: isVideo ? 0.0 : 1.0,
                     child: ValueListenableBuilder<double>(
                       valueListenable: _collapse,
-                      child: _tabsBlock,
-                      builder: (context, t, tabs) =>
-                          _buildHeader(top, t, tabs!),
+                      builder: (context, t, _) => _buildHeader(top, t),
                     ),
                   ),
                 ),
@@ -231,7 +220,6 @@ class _HavenShellState extends State<HavenShell>
                               SwipeVideoScreen(active: isVideo),
                               const HavenSyncView(),
                               const HavenLearnView(),
-                              const HavenBreatheView(),
                             ],
                           ),
                         ),
@@ -265,6 +253,8 @@ class _HavenShellState extends State<HavenShell>
                     ],
                   ),
                 ),
+                // 底部悬浮 dock —— 我的审美：糖果色药丸 + 弹簧指示块
+                if (!isVideo) _buildDock(),
               ],
             ),
           ),
@@ -322,8 +312,8 @@ class _HavenShellState extends State<HavenShell>
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: <Color>[
-                    const Color(0xFF0D0A10).withValues(alpha: 0.55),
-                    const Color(0xFF0D0A10).withValues(alpha: 0.86),
+                    const Color(0xFF140F1A).withValues(alpha: 0.55),
+                    const Color(0xFF140F1A).withValues(alpha: 0.86),
                     HavenColors.bg,
                   ],
                   stops: const <double>[0.0, 0.55, 1.0],
@@ -359,7 +349,7 @@ class _HavenShellState extends State<HavenShell>
     );
   }
 
-  Widget _buildHeader(double top, double t, Widget tabs) {
+  Widget _buildHeader(double top, double t) {
     final dim = t.clamp(0.0, 1.0);
 
     return Container(
@@ -367,22 +357,17 @@ class _HavenShellState extends State<HavenShell>
         // 折起来之后给头部垫一层底色，滚动时文字不会和背景图糊在一起
         color: HavenColors.bg.withValues(alpha: 0.82 * dim),
       ),
-      padding: EdgeInsets.fromLTRB(20, top + 10, 20, 0),
-      child: Column(
-        children: <Widget>[
-          ClipRect(
-            child: Align(
-              alignment: Alignment.topLeft,
-              heightFactor: (1 - dim).clamp(0.0, 1.0),
-              child: Opacity(
-                opacity: (1 - dim).clamp(0.0, 1.0),
-                child: _buildBrand(),
-              ),
-            ),
+      padding: EdgeInsets.fromLTRB(
+          HavenSpace.page, top + 10, HavenSpace.page, HavenSpace.xs),
+      child: ClipRect(
+        child: Align(
+          alignment: Alignment.topLeft,
+          heightFactor: (1 - dim).clamp(0.0, 1.0),
+          child: Opacity(
+            opacity: (1 - dim).clamp(0.0, 1.0),
+            child: _buildBrand(),
           ),
-          SizedBox(height: 14 * (1 - dim)),
-          tabs,
-        ],
+        ),
       ),
     );
   }
@@ -396,8 +381,46 @@ class _HavenShellState extends State<HavenShell>
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              Text('Her Haven', style: HavenColors.brand),
-              const SizedBox(height: 4),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: <Widget>[
+                  Container(
+                    width: 30,
+                    height: 30,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: <Color>[
+                          HavenColors.rose.withValues(alpha: 0.32),
+                          HavenColors.lavender.withValues(alpha: 0.26),
+                        ],
+                      ),
+                      border: Border.all(
+                        color: HavenColors.roseEdge.withValues(alpha: 0.5),
+                      ),
+                    ),
+                    child: Text('♡',
+                        style: TextStyle(
+                          fontSize: 14,
+                          height: 1.0,
+                          color: HavenColors.rose,
+                        )),
+                  ),
+                  const SizedBox(width: HavenSpace.xs),
+                  Flexible(
+                    child: Text(
+                      'Her Haven',
+                      style: HavenColors.brand,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: HavenSpace.xxs),
               Text('SAPPHIC · 专属空间', style: HavenColors.brandSub),
             ],
           ),
@@ -406,74 +429,119 @@ class _HavenShellState extends State<HavenShell>
     );
   }
 
-  Widget _buildTabs() {
-    return SizedBox(
-      height: 42,
-      child: TabBar(
-        controller: _tab,
-        isScrollable: true,
-        tabAlignment: TabAlignment.start,
-        padding: const EdgeInsets.symmetric(horizontal: 8),
-        labelPadding: const EdgeInsets.symmetric(horizontal: 12),
-        dividerColor: Colors.transparent,
-        indicatorSize: TabBarIndicatorSize.label,
-        indicator: UnderlineTabIndicator(
-          borderSide: BorderSide(color: HavenColors.rose, width: 1),
-          insets: EdgeInsets.zero,
-        ),
-        labelColor: HavenColors.rose,
-        unselectedLabelColor: HavenColors.inkFaint,
-        labelStyle: TextStyle(
-          fontFamily: HavenColors.sans,
-          fontSize: 13.5,
-          letterSpacing: 1,
-          fontWeight: FontWeight.w500,
-        ),
-        unselectedLabelStyle: TextStyle(
-          fontFamily: HavenColors.sans,
-          fontSize: 13.5,
-          letterSpacing: 1,
-          fontWeight: FontWeight.w400,
-        ),
-        splashFactory: NoSplash.splashFactory,
-        overlayColor: WidgetStatePropertyAll<Color>(
-          HavenColors.rose.withValues(alpha: 0.04),
-        ),
-        tabs: <Widget>[
-          for (final label in kHavenTabs)
-            Tab(height: 40, text: label),
-        ],
+  /// 底部悬浮 dock —— 6 个圆角胶囊，选中态带一枚糖果色药丸与图标
+  ///
+  /// 这一版**完全不走原型网页的顶部文字标签**：
+  /// 底部拇指区悬浮一条玻璃 dock，图标 + 短标签，选中时药丸从上一项
+  /// 用弹簧滑过来，图标轻微放大，手感更"软"，更适合女性用户单手操作。
+  Widget _buildDock() {
+    final bottom = MediaQuery.paddingOf(context).bottom;
+    return Container(
+      padding: EdgeInsets.fromLTRB(14, 0, 14, bottom > 0 ? bottom : 10),
+      child: AnimatedBuilder(
+        animation: _tab,
+        builder: (context, _) {
+          final current = _tab.index;
+          final t = _tab.animation?.value ?? current.toDouble();
+          return Container(
+            height: 66,
+            decoration: BoxDecoration(
+              color: HavenColors.glassOpaque,
+              borderRadius: BorderRadius.circular(28),
+              border: Border.all(color: HavenColors.glassBorder),
+              boxShadow: HavenColors.glassShadow(lift: 0.6),
+            ),
+            child: LayoutBuilder(
+              builder: (context, box) {
+                final itemW = box.maxWidth / kHavenTabs.length;
+                // 药丸位置用连续值插值：手指滑到哪，糖果块就跟到哪
+                final pillLeft = itemW * t + (itemW - 52) / 2;
+                return Stack(
+                  children: <Widget>[
+                    Positioned(
+                      left: pillLeft.clamp(0.0, box.maxWidth - 52),
+                      top: 8,
+                      child: IgnorePointer(
+                        child: Container(
+                          width: 52,
+                          height: 26,
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                              colors: <Color>[
+                                HavenColors.rose.withValues(alpha: 0.30),
+                                HavenColors.lavender.withValues(alpha: 0.22),
+                              ],
+                            ),
+                            borderRadius:
+                                BorderRadius.circular(HavenColors.radiusPill),
+                            border: Border.all(
+                              color: HavenColors.roseEdge
+                                  .withValues(alpha: 0.45),
+                            ),
+                            boxShadow: <BoxShadow>[
+                              BoxShadow(
+                                color: HavenColors.rose.withValues(alpha: 0.28),
+                                blurRadius: 12,
+                                offset: const Offset(0, 4),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                    Row(
+                      children: <Widget>[
+                        for (int i = 0; i < kHavenTabs.length; i++)
+                          Expanded(child: _dockItem(i, current == i)),
+                      ],
+                    ),
+                  ],
+                );
+              },
+            ),
+          );
+        },
       ),
     );
   }
 
-  /// 发丝线 + 滚动进度。进度线只重绘这一根 1px，不动页面。
-  Widget _buildProgressLine() {
-    return SizedBox(
-      height: 1,
-      child: ValueListenableBuilder<double>(
-        valueListenable: _progress,
-        builder: (context, p, _) {
-          return Stack(
-            children: <Widget>[
-              Positioned.fill(
-                child: ColoredBox(color: HavenColors.hairline),
+  Widget _dockItem(int i, bool active) {
+    final label = kHavenTabs[i];
+    final icon = kHavenTabIcons[i];
+    final color = active ? HavenColors.rose : HavenColors.inkFaint;
+    return SpringTap(
+      onTap: () => _goTo(i),
+      pressedScale: 0.92,
+      haptic: active,
+      child: SizedBox(
+        height: 66,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: <Widget>[
+            AnimatedScale(
+              scale: active ? 1.16 : 1.0,
+              duration: const Duration(milliseconds: 220),
+              curve: Curves.easeOutCubic,
+              child: Icon(icon, size: 21, color: color),
+            ),
+            const SizedBox(height: 9),
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontFamily: HavenColors.sans,
+                fontSize: 10.5,
+                height: 1.1,
+                letterSpacing: 0.2,
+                fontWeight: active ? FontWeight.w600 : FontWeight.w400,
+                color: color,
               ),
-              Positioned.fill(
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: FractionallySizedBox(
-                    widthFactor: p.clamp(0.0, 1.0),
-                    heightFactor: 1,
-                    child: ColoredBox(
-                      color: HavenColors.rose.withValues(alpha: 0.75),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          );
-        },
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -483,13 +551,13 @@ class _HavenShellState extends State<HavenShell>
 // MD3 fade-through 视图容器
 // ══════════════════════════════════════════════════════════════════════
 
-/// 七个模块同时活在一个 Stack 里，但只画当前页。
+/// 六个模块同时活在一个 Stack 里，但只画当前页。
 ///
 /// ★ 为什么不用 TabBarView：
 ///   它只会横向滑，而且会和「整页淡入」叠在一起，暗色下容易闪。
 ///   fade-through 是 Material 对「同一层级的内容切换」给出的标准转场。
 /// ★ 为什么不是 IndexedStack：
-///   IndexedStack 没有转场，而且一上来就把七页全建出来（视频会立刻开始拉流）。
+///   IndexedStack 没有转场，而且一上来就把六页全建出来（视频会立刻开始拉流）。
 ///   这里用 visited 集合，只有去过的页才建。
 class _FadeThroughBody extends StatefulWidget {
   const _FadeThroughBody({required this.index, required this.children});
@@ -566,7 +634,7 @@ class _FadeThroughBodyState extends State<_FadeThroughBody>
     final opacity = incoming
         ? Curves.easeOutCubic.transform(inT)
         : (outgoing ? 1 - Curves.easeInCubic.transform(outT) : 0.0);
-    final dy = incoming ? (1 - inT) * 8 : 0.0;
+    final dy = incoming ? (1 - inT) * 12 : 0.0;
 
     return IgnorePointer(
       ignoring: !incoming,

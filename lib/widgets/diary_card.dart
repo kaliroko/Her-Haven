@@ -80,12 +80,12 @@ class _DiaryCardState extends State<DiaryCard> {
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: DiaryPalette.paper,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(22),
           boxShadow: DiaryPalette.paperShadow(),
         ),
         child: Material(
           color: Colors.transparent,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(22),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             onLongPress: widget.mine ? _confirmDelete : null,
@@ -249,7 +249,7 @@ class _DiaryCardState extends State<DiaryCard> {
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
         color: DiaryPalette.ink.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(24),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -279,7 +279,7 @@ class _DiaryCardState extends State<DiaryCard> {
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
         color: DiaryPalette.vermilionWash,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(24),
         border: Border.all(
           color: DiaryPalette.vermilion.withValues(alpha: 0.22),
         ),
@@ -329,7 +329,7 @@ class _DiaryCardState extends State<DiaryCard> {
       return GestureDetector(
         onTap: () => showDiaryImageViewer(context, images, initialIndex: 0),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(16),
           child: AspectRatio(
             aspectRatio: 3 / 2,
             child: _buildImage(images.first),
@@ -352,7 +352,7 @@ class _DiaryCardState extends State<DiaryCard> {
       itemBuilder: (context, i) => GestureDetector(
         onTap: () => showDiaryImageViewer(context, images, initialIndex: i),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(14),
           child: _buildImage(images[i]),
         ),
       ),
@@ -397,7 +397,7 @@ class _DiaryCardState extends State<DiaryCard> {
       builder: (ctx) => AlertDialog(
         backgroundColor: DiaryPalette.paper,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(22),
         ),
         title: Text(
           '删掉这一条？',
@@ -491,7 +491,7 @@ class _HeaderAvatar extends StatelessWidget {
       height: _kSize,
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(9),
+        borderRadius: BorderRadius.circular(14),
         border: Border.all(
           color: DiaryPalette.vermilion.withValues(alpha: 0.30),
         ),
@@ -593,7 +593,7 @@ class _LikeButtonState extends State<_LikeButton>
             padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4.5),
             decoration: BoxDecoration(
               color: on ? DiaryPalette.vermilionWash : Colors.transparent,
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(24),
               border: Border.all(
                 color: on
                     ? DiaryPalette.vermilion.withValues(alpha: 0.32)

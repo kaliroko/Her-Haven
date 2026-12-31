@@ -433,14 +433,14 @@ class _HavenSyncViewState extends State<HavenSyncView> {
     return Stack(
       children: <Widget>[
         ListView(
-          padding: EdgeInsets.fromLTRB(20, 6, 20, 30 + bottom),
+          padding: EdgeInsets.fromLTRB(HavenSpace.page, 6, 20, 30 + bottom),
           physics: const BouncingScrollPhysics(
             parent: AlwaysScrollableScrollPhysics(),
           ),
           children: <Widget>[
             FadeUpIn(
               child: HavenSectionTitle(
-                title: 'Sisterhood Space',
+                title: '同频小屋',
                 note: '只属于两个人的频率',
               ),
             ),
@@ -1273,7 +1273,7 @@ class _DashedPainter extends CustomPainter {
       ..addRRect(
         RRect.fromRectAndRadius(
           Rect.fromLTWH(0.5, 0.5, size.width - 1, size.height - 1),
-          const Radius.circular(8),
+          const Radius.circular(14),
         ),
       );
 
