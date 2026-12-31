@@ -26,7 +26,7 @@ if (keystorePropertiesFile.exists()) {
 val hasKeystore = keystorePropertiesFile.exists() && keystoreProperties.getProperty("storeFile")?.isNotEmpty() == true
 
 android {
-    namespace = "cn.suisuinian"
+    namespace = "com.suisuinian.app"
     compileSdk = 36
     ndkVersion = flutter.ndkVersion
 
