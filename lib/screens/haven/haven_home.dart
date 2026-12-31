@@ -73,7 +73,7 @@ class _HavenHomeViewState extends State<HavenHomeView> {
         ),
         const SizedBox(height: HavenSpace.xxl),
         Text(
-          '♡ Her Haven · 只属于你',
+          'HER HAVEN',
           textAlign: TextAlign.center,
           style: HavenColors.footnote,
         ),
@@ -191,29 +191,11 @@ class _HavenHomeViewState extends State<HavenHomeView> {
   /// 现在是「杂志封面」式横幅：动漫图铺满，文字压在底部渐变上。
   /// 高度从原来的 ~500 收到 320，随机动漫图还在，右上角照样能换一张。
   Widget _buildHero(bool narrow) {
-    return Container(
-      padding: const EdgeInsets.all(1.5),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(HavenColors.radiusCard + 1.5),
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: <Color>[
-            HavenColors.rose.withValues(alpha: 0.55),
-            HavenColors.lavender.withValues(alpha: 0.35),
-            HavenColors.glassBorder,
-          ],
-        ),
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(HavenColors.radiusCard),
-        child: MoeImagePanel(
-          width: double.infinity,
-          height: 300,
-          radius: HavenColors.radiusCard,
-          overlay: _buildHeroOverlay(narrow),
-        ),
-      ),
+    return MoeImagePanel(
+      width: double.infinity,
+      height: 300,
+      radius: HavenColors.radiusCard,
+      overlay: _buildHeroOverlay(narrow),
     );
   }
 
@@ -246,7 +228,7 @@ class _HavenHomeViewState extends State<HavenHomeView> {
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
               HavenEyebrow(
-                '♡ 秘密花园 · 只属于你',
+                '秘密花园 · 只属于你',
                 color: Colors.white.withValues(alpha: 0.78),
               ),
               const SizedBox(height: HavenSpace.xs),
@@ -293,10 +275,10 @@ class _HavenHomeViewState extends State<HavenHomeView> {
                     onPressed: () => widget.onGo(1),
                   ),
                   HavenButton(
-                    label: '健康科普',
+                    label: '同城心动',
                     type: HavenButtonType.ghost,
                     height: 40,
-                    onPressed: () => widget.onGo(5),
+                    onPressed: () => widget.onGo(4),
                   ),
                 ],
               ),
@@ -335,7 +317,7 @@ class _HavenHomeViewState extends State<HavenHomeView> {
               const SizedBox(width: HavenSpace.sm),
               Expanded(
                 child: Text(
-                  '同频共振',
+                  '同城心动',
                   style: TextStyle(
                     fontFamily: HavenColors.serif,
                     fontSize: 17,
@@ -348,7 +330,7 @@ class _HavenHomeViewState extends State<HavenHomeView> {
             ],
           ),
           const SizedBox(height: HavenSpace.xs),
-          Text('找懂你的姐妹，也可以一起共振', style: HavenColors.small),
+          Text('看看附近认真认识的人，也许就在隔壁', style: HavenColors.small),
           const SizedBox(height: HavenSpace.md),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -361,11 +343,12 @@ class _HavenHomeViewState extends State<HavenHomeView> {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 14),
                 child: Text(
-                  '♡',
+                  'with',
                   style: TextStyle(
-                    fontFamily: HavenColors.serif,
-                    fontSize: 16,
-                    color: HavenColors.rose,
+                    fontFamily: HavenColors.sans,
+                    fontSize: 11,
+                    letterSpacing: 1,
+                    color: HavenColors.inkFaint,
                   ),
                 ),
               ),
@@ -374,13 +357,13 @@ class _HavenHomeViewState extends State<HavenHomeView> {
           ),
           const SizedBox(height: HavenSpace.sm),
           Text(
-            _moeNames[_seedA % _moeNames.length] + ' 正在附近',
+            _moeNames[_seedA % _moeNames.length] + ' 也在附近，想认识一下',
             textAlign: TextAlign.center,
             style: HavenColors.small,
           ),
           const SizedBox(height: HavenSpace.sm),
           HavenButton(
-            label: '进入空间',
+            label: '去逛逛',
             type: HavenButtonType.ghost,
             expand: true,
             height: 44,
@@ -406,17 +389,17 @@ class _HavenHomeViewState extends State<HavenHomeView> {
       ),
       HavenMiniCard(
         index: '02',
-        title: '自慰时刻',
-        subtitle: '私密欢愉 · 详细记录',
-        icon: Icons.nightlight_round,
+        title: '小情绪',
+        subtitle: '今天的心情贴纸',
+        icon: Icons.sentiment_satisfied_alt_rounded,
         onTap: () => widget.onGo(2),
       ),
       HavenMiniCard(
         index: '03',
-        title: '健康知识',
-        subtitle: '女性自爱与保护',
-        icon: Icons.spa_rounded,
-        onTap: () => widget.onGo(5),
+        title: '同城心动',
+        subtitle: '附近认真认识的人',
+        icon: Icons.people_alt_rounded,
+        onTap: () => widget.onGo(4),
       ),
       HavenMiniCard(
         index: '04',

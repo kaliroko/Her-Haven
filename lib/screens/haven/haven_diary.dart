@@ -296,7 +296,7 @@ class _HavenDiaryViewState extends State<HavenDiaryView>
           ),
           const SizedBox(height: 8),
           Text(
-            '只有全然的接纳与共振',
+            '只有全然的接纳与心动',
             style: DiaryPalette.heroTagline,
           ),
           const SizedBox(height: 4),

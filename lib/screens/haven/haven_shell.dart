@@ -22,8 +22,7 @@ import '../../widgets/spring_tap.dart';
 import '../swipe_video_screen.dart';
 import 'haven_diary.dart';
 import 'haven_home.dart';
-import 'haven_learn.dart';
-import 'haven_moment.dart';
+import 'haven_mood.dart';
 import 'haven_sync.dart';
 
 /// 标签顺序 —— 6 个模块 + 原有的「影音」视频流
@@ -31,20 +30,18 @@ import 'haven_sync.dart';
 const List<String> kHavenTabs = <String>[
   '首页',
   '私语',
-  '自慰时刻',
+  '小情绪',
   '影音',
-  '同频',
-  '瑟瑟科普',
+  '同城',
 ];
 
 /// 底部悬浮dock 的图标（顺序与 kHavenTabs 对应）
 const List<IconData> kHavenTabIcons = <IconData>[
   Icons.favorite_rounded,
   Icons.edit_rounded,
-  Icons.self_improvement_rounded,
+  Icons.sentiment_satisfied_alt_rounded,
   Icons.play_circle_fill_rounded,
   Icons.people_alt_rounded,
-  Icons.menu_book_rounded,
 ];
 
 /// 视频页不参与「滚动折头」——它本身是整页手势区，折叠会打架
@@ -89,12 +86,6 @@ class _HavenShellState extends State<HavenShell>
     super.didChangeDependencies();
     if (_precached) return;
     _precached = true;
-    // 背景图提前解码，首帧不会先黑一下再出现
-    // （资源在包里，失败只会记一条日志，不影响启动）
-    precacheImage(
-      const AssetImage('assets/images/haven_bg.png'),
-      context,
-    );
   }
 
   @override
@@ -215,11 +206,10 @@ class _HavenShellState extends State<HavenShell>
                             children: <Widget>[
                               HavenHomeView(onGo: _goTo),
                               const HavenDiaryView(),
-                              const HavenMomentView(),
+                              const HavenMoodView(),
                               // ★ active 控制视频的播放 / 暂停：切走就停，别在后台烧电
                               SwipeVideoScreen(active: isVideo),
                               const HavenSyncView(),
-                              const HavenLearnView(),
                             ],
                           ),
                         ),
@@ -266,19 +256,13 @@ class _HavenShellState extends State<HavenShell>
     );
   }
 
-  /// 同频专属背景：kali.jpg + 自己的压暗渐变
+  /// 同频页专属背景：一块柔和的奶紫 + 玫瑰光晕（不再用任何图片）
   ///
-  /// 只有在切到「同频」时才淡入；离开时淡出。
-  /// 图片本身再走一次 frameBuilder 的淡入 —— 首帧没解码完不会闪黑，
-  /// 解码完成后从透明慢慢显出来，也就是「缓冲 + 渐变」。
+  /// 只有在切到「同频」时才淡入，离开时淡出。
   Widget _buildSyncBackdrop(bool active, bool visited) {
-    // 第一次进同频之前不建这张图，让它真的在切换时才解码、再淡入
     if (!visited) return const SizedBox.shrink();
 
     return IgnorePointer(
-      // TweenAnimationBuilder 而不是 AnimatedOpacity：
-      // 这一层是「第一次切到同频」才插进树里的，AnimatedOpacity 首帧
-      // 会直接以 1 出现、不播动画；Tween 会从 0 开始，切换时才有淡入。
       child: TweenAnimationBuilder<double>(
         tween: Tween<double>(begin: 0, end: active ? 1 : 0),
         duration: const Duration(milliseconds: 700),
@@ -286,64 +270,8 @@ class _HavenShellState extends State<HavenShell>
         builder: (context, value, child) {
           return Opacity(opacity: value, child: child);
         },
-        child: Stack(
-          fit: StackFit.expand,
-          children: <Widget>[
-            Image.asset(
-              'assets/images/kali.jpg',
-              fit: BoxFit.cover,
-              alignment: Alignment.topCenter,
-              filterQuality: FilterQuality.medium,
-              frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
-                if (wasSynchronouslyLoaded) return child;
-                return AnimatedOpacity(
-                  opacity: frame == null ? 0 : 1,
-                  duration: const Duration(milliseconds: 700),
-                  curve: Curves.easeOutCubic,
-                  child: child,
-                );
-              },
-              errorBuilder: (_, __, ___) =>
-                  const ColoredBox(color: Colors.transparent),
-            ),
-            DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: <Color>[
-                    const Color(0xFF1A1026).withValues(alpha: 0.55),
-                    const Color(0xFF1A1026).withValues(alpha: 0.86),
-                    HavenColors.bg,
-                  ],
-                  stops: const <double>[0.0, 0.55, 1.0],
-                ),
-              ),
-            ),
-            DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: RadialGradient(
-                  center: const Alignment(0, -0.9),
-                  radius: 1.1,
-                  colors: <Color>[
-                    HavenColors.rose.withValues(alpha: 0.12),
-                    Colors.transparent,
-                  ],
-                ),
-              ),
-            ),
-            IgnorePointer(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  image: DecorationImage(
-                    image: const AssetImage('assets/images/grain.png'),
-                    repeat: ImageRepeat.repeat,
-                    opacity: 0.6,
-                  ),
-                ),
-              ),
-            ),
-          ],
+        child: ColoredBox(
+          color: HavenColors.bgSoft.withValues(alpha: 0.6),
         ),
       ),
     );
@@ -381,44 +309,11 @@ class _HavenShellState extends State<HavenShell>
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: <Widget>[
-                  Container(
-                    width: 30,
-                    height: 30,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      gradient: LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: <Color>[
-                          HavenColors.rose.withValues(alpha: 0.32),
-                          HavenColors.lavender.withValues(alpha: 0.26),
-                        ],
-                      ),
-                      border: Border.all(
-                        color: HavenColors.roseEdge.withValues(alpha: 0.5),
-                      ),
-                    ),
-                    child: Text('♡',
-                        style: TextStyle(
-                          fontSize: 14,
-                          height: 1.0,
-                          color: HavenColors.rose,
-                        )),
-                  ),
-                  const SizedBox(width: HavenSpace.xs),
-                  Flexible(
-                    child: Text(
-                      'Her Haven',
-                      style: HavenColors.brand,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                ],
+              Text(
+                'Her Haven',
+                style: HavenColors.brand,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
               const SizedBox(height: HavenSpace.xxs),
               Text('SAPPHIC · 专属空间', style: HavenColors.brandSub),
@@ -466,27 +361,13 @@ class _HavenShellState extends State<HavenShell>
                           width: 52,
                           height: 26,
                           decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                              colors: <Color>[
-                                HavenColors.rose.withValues(alpha: 0.30),
-                                HavenColors.lavender.withValues(alpha: 0.22),
-                              ],
-                            ),
+                            color: HavenColors.roseWash,
                             borderRadius:
                                 BorderRadius.circular(HavenColors.radiusPill),
                             border: Border.all(
                               color: HavenColors.roseEdge
-                                  .withValues(alpha: 0.45),
+                                  .withValues(alpha: 0.30),
                             ),
-                            boxShadow: <BoxShadow>[
-                              BoxShadow(
-                                color: HavenColors.rose.withValues(alpha: 0.28),
-                                blurRadius: 12,
-                                offset: const Offset(0, 4),
-                              ),
-                            ],
                           ),
                         ),
                       ),
@@ -515,13 +396,16 @@ class _HavenShellState extends State<HavenShell>
       onTap: () => _goTo(i),
       pressedScale: 0.92,
       haptic: active,
+      // 整格都要能点：deferToChild 会让图标/文字之外的空白失效
+      behavior: HitTestBehavior.opaque,
       child: SizedBox(
+        width: double.infinity,
         height: 66,
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: <Widget>[
             AnimatedScale(
-              scale: active ? 1.16 : 1.0,
+              scale: active ? 1.08 : 1.0,
               duration: const Duration(milliseconds: 220),
               curve: Curves.easeOutCubic,
               child: Icon(icon, size: 21, color: color),

@@ -30,14 +30,10 @@ import '../theme/springs.dart';
 import 'spring_tap.dart';
 
 // ══════════════════════════════════════════════════════════════════════
-// 背景 —— #globalAnimeBg + #bgOverlay
+// 背景
 // ══════════════════════════════════════════════════════════════════════
 
-/// 网页的固定背景：一张动漫图 + brightness(.65) + 底部渐变遮罩。
-///
-/// ★ 图是**原样打包**的 1.png（没有重新编码、没有裁切），
-///   和网页 background-image: url('./1.png') 是同一份文件。
-/// ★ cover + top center 也和 CSS 的 background-position: center top 一致。
+/// 全局背景 —— 一张纯色奶油纸，顶部微微暖下去，没有图片也没有光晕
 class HavenBackground extends StatelessWidget {
   const HavenBackground({super.key, required this.child});
 
@@ -45,48 +41,20 @@ class HavenBackground extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
-      fit: StackFit.expand,
-      children: <Widget>[
-        // #globalAnimeBg
-        RepaintBoundary(
-          child: ColorFiltered(
-            // filter: brightness(0.65) —— 用 4x4 颜色矩阵等比缩 RGB
-            colorFilter: const ColorFilter.matrix(<double>[
-              0.65, 0, 0, 0, 0, //
-              0, 0.65, 0, 0, 0, //
-              0, 0, 0.65, 0, 0, //
-              0, 0, 0, 1, 0, //
-            ]),
-            child: Image.asset(
-              'assets/images/haven_bg.png',
-              fit: BoxFit.cover,
-              alignment: Alignment.topCenter,
-              // 不设 cacheWidth：和 HavenShell 里的 precacheImage 用同一个
-              // AssetImage，解码结果直接复用，首帧不黑、也不会解两次
-              errorBuilder: (_, __, ___) => ColoredBox(color: HavenColors.bg),
-            ),
-          ),
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: <Color>[
+            HavenColors.bgGlow,
+            HavenColors.bg,
+            HavenColors.bg,
+          ],
+          stops: const <double>[0.0, 0.36, 1.0],
         ),
-        // #bgOverlay
-        DecoratedBox(
-          decoration: BoxDecoration(gradient: HavenColors.overlayGradient),
-        ),
-        // 细颗粒 —— 暗色大面积渐变容易有 banding，压一层 96px 的噪点
-        // 就有胶片/印刷的质感。静态平铺，不参与每帧重绘。
-        IgnorePointer(
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              image: DecorationImage(
-                image: const AssetImage('assets/images/grain.png'),
-                repeat: ImageRepeat.repeat,
-                opacity: 0.6,
-              ),
-            ),
-          ),
-        ),
-        child,
-      ],
+      ),
+      child: child,
     );
   }
 }
@@ -115,21 +83,6 @@ class HavenSectionTitle extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: <Widget>[
-          Container(
-            width: 8,
-            height: 8,
-            margin: const EdgeInsets.only(right: 8, bottom: 2),
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: HavenColors.rose,
-              boxShadow: <BoxShadow>[
-                BoxShadow(
-                  color: HavenColors.rose.withValues(alpha: 0.5),
-                  blurRadius: 8,
-                ),
-              ],
-            ),
-          ),
           Flexible(
             child: Text(
               title,
@@ -249,15 +202,8 @@ class HavenButton extends StatelessWidget {
     switch (type) {
       case HavenButtonType.primary:
         fg = HavenColors.onRose;
-        // 玫瑰的轻微对角渐变 + 一道 12% 的顶光，比纯色更「有材质」
-        gradient = LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: <Color>[HavenColors.rose, HavenColors.roseDeep],
-        );
-        border = Border.all(
-          color: Colors.white.withValues(alpha: 0.12),
-        );
+        bg = HavenColors.rose;
+        border = null;
         break;
       case HavenButtonType.ghost:
         bg = Colors.transparent;
@@ -311,27 +257,11 @@ class HavenButton extends StatelessWidget {
           color: gradient == null ? bg : null,
           gradient: gradient,
           border: border,
-          borderRadius: BorderRadius.circular(HavenColors.radiusPill),
+          borderRadius: BorderRadius.circular(HavenColors.radiusChip),
         ),
         child: content,
       ),
     );
-
-    if (isPrimary) {
-      box = DecoratedBox(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(HavenColors.radiusPill),
-          boxShadow: <BoxShadow>[
-            BoxShadow(
-              color: HavenColors.rose.withValues(alpha: enabled ? 0.28 : 0.0),
-              blurRadius: 22,
-              offset: const Offset(0, 10),
-            ),
-          ],
-        ),
-        child: box,
-      );
-    }
 
     return SpringTap(
       onTap: onPressed,
@@ -383,7 +313,7 @@ class HavenChip extends StatelessWidget {
       ),
       decoration: BoxDecoration(
         color: bg,
-        borderRadius: BorderRadius.circular(HavenColors.radiusPill),
+        borderRadius: BorderRadius.circular(HavenColors.radiusChip),
         border: Border.all(color: borderColor),
       ),
       child: Text(
@@ -742,19 +672,13 @@ class HavenTip extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Container(
-            width: 34,
-            height: 34,
-            alignment: Alignment.center,
+            width: 2,
+            height: 18,
+            margin: const EdgeInsets.only(top: 3),
             decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: <Color>[HavenColors.rose, HavenColors.lavender],
-              ),
+              color: HavenColors.rose,
+              borderRadius: BorderRadius.circular(1),
             ),
-            child: const Icon(Icons.auto_awesome_rounded,
-                size: 17, color: Colors.white),
           ),
           const SizedBox(width: HavenSpace.sm),
           Expanded(
@@ -1105,11 +1029,8 @@ class _FadeUpInState extends State<FadeUpIn>
         return Opacity(
           opacity: v.clamp(0.0, 1.0),
           child: Transform.translate(
-            offset: Offset(0, 14 * (1 - v)),
-            child: Transform.scale(
-              scale: 0.97 + 0.03 * v,
-              child: child,
-            ),
+            offset: Offset(0, 10 * (1 - v)),
+            child: child,
           ),
         );
       },
@@ -1341,12 +1262,8 @@ class MoeImage extends StatelessWidget {
       fadeInDuration: const Duration(milliseconds: 320),
       fadeOutDuration: const Duration(milliseconds: 160),
       placeholder: (context, url) => const _MoeShimmer(),
-      errorWidget: (context, url, error) => Image.asset(
-        'assets/images/moe_fallback.jpg',
-        fit: fit,
-        alignment: alignment,
-        errorBuilder: (_, __, ___) => ColoredBox(color: HavenColors.glassSunken),
-      ),
+      errorWidget: (context, url, error) =>
+          ColoredBox(color: HavenColors.glassSunken),
     );
   }
 }
@@ -1468,7 +1385,7 @@ class _MoeImagePanelState extends State<MoeImagePanel>
       height: widget.height,
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: const Color(0xFF111111),
+        color: HavenColors.glassSunken,
         borderRadius: BorderRadius.circular(widget.radius),
         border: Border.all(color: HavenColors.glassBorder),
         boxShadow: HavenColors.glassShadow(lift: 1.1),

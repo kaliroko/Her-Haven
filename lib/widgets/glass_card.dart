@@ -17,15 +17,10 @@
 ///   关掉之后退化成一层次级面板，仍然站得住，但省掉每帧一次高斯模糊。
 library;
 
-import 'dart:ui' show ImageFilter;
-
 import 'package:flutter/material.dart';
 
 import '../theme/haven.dart';
 import 'spring_tap.dart';
-
-/// 网页 blur(20px) 大致对应这个 sigma。再大就开始糊成一团且更费。
-const double _kBlurSigma = 18;
 
 class GlassCard extends StatelessWidget {
   const GlassCard({
@@ -71,16 +66,13 @@ class GlassCard extends StatelessWidget {
 
     Widget surface = Container(
       padding: padding,
-      // 无模糊时要自己裁圆角，否则子内容会从圆角里溢出来
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: tint
-            ? null
-            : (blur ? HavenColors.glass : HavenColors.glassOpaque),
+        color: tint ? null : HavenColors.glassOpaque,
         gradient: tint ? HavenColors.tintGradient : null,
         borderRadius: borderRadius,
         border: Border.all(color: HavenColors.glassBorder),
-        boxShadow: HavenColors.glassShadow(),
+        boxShadow: HavenColors.glassShadow(lift: 0.7),
       ),
       child: child,
     );
@@ -100,27 +92,7 @@ class GlassCard extends StatelessWidget {
       );
     }
 
-    Widget result = surface;
-
-    if (blur) {
-      result = ClipRRect(
-        borderRadius: borderRadius,
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: _kBlurSigma, sigmaY: _kBlurSigma),
-          child: result,
-        ),
-      );
-    }
-
-    // 玻璃卡往往在列表里，隔一层边界省掉不必要的重绘
-    result = RepaintBoundary(child: result);
-
-    if (iridescent) {
-      result = CustomPaint(
-        foregroundPainter: _IridescentBorderPainter(radius: radius),
-        child: result,
-      );
-    }
+    Widget result = RepaintBoundary(child: surface);
 
     if (margin != null) {
       result = Padding(padding: margin!, child: result);
@@ -138,44 +110,4 @@ class GlassCard extends StatelessWidget {
 
     return result;
   }
-}
-
-
-/// 1px 镭射描边：玫瑰 → 冷白 → 薰衣草。
-///
-/// 静态绘制，不随帧变化；比再加一层 BackdropFilter 便宜得多，
-/// 但能让主角卡的边缘「有一道金属反光」。
-class _IridescentBorderPainter extends CustomPainter {
-  const _IridescentBorderPainter({required this.radius});
-
-  final double radius;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final rect = Offset.zero & size;
-    final paint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1
-      ..shader = const LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: <Color>[
-          Color(0x00FF8FB0),
-          Color(0x80FF8FB0),
-          Color(0x80FFFFFF),
-          Color(0x80B79BF2),
-          Color(0x00B79BF2),
-        ],
-        stops: <double>[0.0, 0.35, 0.5, 0.65, 1.0],
-      ).createShader(rect);
-
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(rect.deflate(0.5), Radius.circular(radius)),
-      paint,
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant _IridescentBorderPainter oldDelegate) =>
-      oldDelegate.radius != radius;
 }

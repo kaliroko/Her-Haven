@@ -2,7 +2,7 @@
 ///
 /// ★ 这个文件原来是「B站青 / B站粉 / 纯黑」那一套。现在整包换成
 ///   网页《Her Haven · 私密乌托邦》的暗玻璃玫瑰语言：
-///     底  #1A1026  玻璃 #2B1E3E  糖果玫瑰 #FF8FB0  淡薰衣草 #B79BF2
+///     底  #1A1026  玻璃 #2B1E3E  鼠尾草绿 #5E8C7B  燕麦金 #BFA277
 ///   真值在 `theme/haven.dart`，这里只负责把它们翻译成 Material 3 的槽位。
 ///
 /// ★ 字段名一个都没改（primaryColor / accentColor / cardColor …）。
@@ -23,12 +23,12 @@ class AppTheme {
   AppTheme._();
 
   // ── 品牌色 ─────────────────────────────────────────────────────────
-  /// 主色 —— 糖果玫瑰 #FF8FB0
-  static const Color primaryColor = Color(0xFFFF8FB0);
+  /// 主色 —— 鼠尾草绿 #5E8C7B
+  static const Color primaryColor = Color(0xFF8FBFAE);
   /// 强调色 —— 与主色同源，保留旧名字给老界面用
-  static const Color accentColor = Color(0xFFFF8FB0);
-  /// 第二强调色 —— 淡薰衣草 #B79BF2
-  static const Color lavenderColor = Color(0xFFB79BF2);
+  static const Color accentColor = Color(0xFF8FBFAE);
+  /// 第二强调色 —— 燕麦金 #BFA277
+  static const Color lavenderColor = Color(0xFFC9B08A);
   /// 危险 / 直播（网页里用玫瑰深一档）
   static const Color liveColor = Color(0xFFE05C7A);
   /// 警告 / 提示
@@ -38,13 +38,13 @@ class AppTheme {
 
   // ── 底色 ───────────────────────────────────────────────────────────
   /// 页面底 —— 柔雾紫黑 #1A1026
-  static const Color backgroundColor = Color(0xFF1A1026);
+  static const Color backgroundColor = Color(0xFF1C191D);
   /// 表面（比底色亮一档：底栏、输入区）
-  static const Color surfaceColor = Color(0xFF231733);
+  static const Color surfaceColor = Color(0xFF262126);
   /// 卡片（玻璃底下那一层实色）
-  static const Color cardColor = Color(0xFF2B1E3E);
+  static const Color cardColor = Color(0xFF262126);
   /// 更深的底
-  static const Color surfaceDimColor = Color(0xFF120B1C);
+  static const Color surfaceDimColor = Color(0xFF141114);
 
   // ── 文字色 ─────────────────────────────────────────────────────────
   static const Color textPrimary = Color(0xFFFFFFFF);
@@ -258,7 +258,7 @@ class AppTheme {
     ),
 
     snackBarTheme: SnackBarThemeData(
-      backgroundColor: const Color(0xFFF2739A),
+      backgroundColor: const Color(0xFF6FA391),
       contentTextStyle: const TextStyle(
         fontFamily: 'PingFang SC',
         fontSize: 13,
@@ -302,8 +302,8 @@ class AppTheme {
       titleLarge: TextStyle(fontFamily: 'ZCOOLKuaiLe', fontSize: 19, fontWeight: FontWeight.w300, height: 1.4, letterSpacing: 1, color: textPrimary),
       titleMedium: TextStyle(fontFamily: 'PingFang SC', fontSize: 15, fontWeight: FontWeight.w500, height: 1.5, letterSpacing: 0.5, color: textPrimary),
       titleSmall: TextStyle(fontFamily: 'PingFang SC', fontSize: 13.5, fontWeight: FontWeight.w500, height: 1.5, letterSpacing: 0.5, color: textPrimary),
-      bodyLarge: TextStyle(fontFamily: 'PingFang SC', fontSize: 15, fontWeight: FontWeight.w400, height: 1.75, letterSpacing: 0.3, color: Color(0xFFFBF6FF)),
-      bodyMedium: TextStyle(fontFamily: 'PingFang SC', fontSize: 13.5, fontWeight: FontWeight.w400, height: 1.8, letterSpacing: 0.3, color: Color(0xFFFBF6FF)),
+      bodyLarge: TextStyle(fontFamily: 'PingFang SC', fontSize: 15, fontWeight: FontWeight.w400, height: 1.75, letterSpacing: 0.3, color: Color(0xFFF4F0EC)),
+      bodyMedium: TextStyle(fontFamily: 'PingFang SC', fontSize: 13.5, fontWeight: FontWeight.w400, height: 1.8, letterSpacing: 0.3, color: Color(0xFFF4F0EC)),
       bodySmall: TextStyle(fontFamily: 'PingFang SC', fontSize: 12, fontWeight: FontWeight.w400, height: 1.7, letterSpacing: 0.4, color: textTertiary),
       labelLarge: TextStyle(fontFamily: 'PingFang SC', fontSize: 13, fontWeight: FontWeight.w500, letterSpacing: 1),
       labelMedium: TextStyle(fontFamily: 'PingFang SC', fontSize: 12, fontWeight: FontWeight.w400, letterSpacing: 1),
@@ -315,12 +315,12 @@ class AppTheme {
   // 浅色 —— 同一套语言的「日光玻璃」
   // ══════════════════════════════════════════════════════════════════
 
-  static const Color lightBackgroundColor = Color(0xFFFFF7FA);
+  static const Color lightBackgroundColor = Color(0xFFFBF8F4);
   static const Color lightSurfaceColor = Color(0xFFFFFFFF);
   static const Color lightCardColor = Color(0xFFFFFFFF);
-  static const Color lightTextPrimary = Color(0xFF2B2133);
-  static const Color lightTextSecondary = Color(0xB32B2133);
-  static const Color lightTextTertiary = Color(0x8A2B2133);
+  static const Color lightTextPrimary = Color(0xFF3B3038);
+  static const Color lightTextSecondary = Color(0xB33B3038);
+  static const Color lightTextTertiary = Color(0x8A3B3038);
 
   static final ThemeData lightTheme = ThemeData(
     useMaterial3: true,
@@ -330,14 +330,14 @@ class AppTheme {
     fontFamily: 'PingFang SC',
 
     colorScheme: const ColorScheme.light(
-      primary: Color(0xFFD13A66),
+      primary: Color(0xFF5E8C7B),
       onPrimary: Colors.white,
-      primaryContainer: Color(0xFFFFE3ED),
+      primaryContainer: Color(0xFFDCEBE4),
       onPrimaryContainer: Color(0xFF3E0C1C),
 
-      secondary: Color(0xFF8563D6),
+      secondary: Color(0xFFBFA277),
       onSecondary: Colors.white,
-      secondaryContainer: Color(0xFFE7E0F5),
+      secondaryContainer: Color(0xFFF1E8D8),
       onSecondaryContainer: Color(0xFF241B36),
 
       tertiary: Color(0xFF8A6420),
@@ -355,8 +355,8 @@ class AppTheme {
       surfaceContainerHighest: lightCardColor,
       onSurfaceVariant: lightTextSecondary,
 
-      outline: Color(0x331C1620),
-      outlineVariant: Color(0x1A1C1620),
+      outline: Color(0x333B3038),
+      outlineVariant: Color(0x1A3B3038),
 
       shadow: Colors.black,
       scrim: Colors.black,
@@ -393,7 +393,7 @@ class AppTheme {
     ),
 
     floatingActionButtonTheme: const FloatingActionButtonThemeData(
-      backgroundColor: Color(0xFFD13A66),
+      backgroundColor: Color(0xFF5E8C7B),
       foregroundColor: Colors.white,
       elevation: 4,
       shape: CircleBorder(),
@@ -401,7 +401,7 @@ class AppTheme {
 
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
-        backgroundColor: const Color(0xFFD13A66),
+        backgroundColor: const Color(0xFF5E8C7B),
         foregroundColor: Colors.white,
         elevation: 0,
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
@@ -419,7 +419,7 @@ class AppTheme {
 
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
-        foregroundColor: const Color(0xFFD13A66),
+        foregroundColor: const Color(0xFF5E8C7B),
         textStyle: const TextStyle(
           fontFamily: 'PingFang SC',
           fontSize: 13,
@@ -432,7 +432,7 @@ class AppTheme {
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
         foregroundColor: lightTextPrimary,
-        side: const BorderSide(color: Color(0x331C1620), width: 1),
+        side: const BorderSide(color: Color(0x333B3038), width: 1),
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(_radiusButton),
@@ -456,7 +456,7 @@ class AppTheme {
     ),
 
     dividerTheme: const DividerThemeData(
-      color: Color(0x141C1620),
+      color: Color(0x143B3038),
       thickness: 1,
       space: 1,
     ),
@@ -479,7 +479,7 @@ class AppTheme {
       elevation: 0,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: Color(0x141C1620)),
+        side: const BorderSide(color: Color(0x143B3038)),
       ),
       titleTextStyle: const TextStyle(
         fontFamily: 'ZCOOLKuaiLe',
@@ -506,7 +506,7 @@ class AppTheme {
     ),
 
     snackBarTheme: SnackBarThemeData(
-      backgroundColor: const Color(0xFF3B2A4A),
+      backgroundColor: const Color(0xFF322C36),
       contentTextStyle: const TextStyle(
         fontFamily: 'PingFang SC',
         fontSize: 13,
@@ -528,15 +528,15 @@ class AppTheme {
       ),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(_radiusField),
-        borderSide: const BorderSide(color: Color(0x141C1620), width: 1),
+        borderSide: const BorderSide(color: Color(0x143B3038), width: 1),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(_radiusField),
-        borderSide: const BorderSide(color: Color(0x141C1620), width: 1),
+        borderSide: const BorderSide(color: Color(0x143B3038), width: 1),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(_radiusField),
-        borderSide: const BorderSide(color: Color(0xFFD13A66), width: 1),
+        borderSide: const BorderSide(color: Color(0xFF5E8C7B), width: 1),
       ),
     ),
 

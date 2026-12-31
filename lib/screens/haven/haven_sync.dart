@@ -1,77 +1,87 @@
-/// 同频空间 —— 网页 Sisterhood Space 的还原，并接上真正的聊天室
+/// 同城心动 —— 同城交友（模拟数据，全部本地生成，不联网）
 ///
-/// 网页的「同频」是纯前端演示：点 MATCH 随机连上一个名字，一起共频、聊天。
-/// App 这边保留这套仪式感（头像、共频计时、浮起的暧昧弹幕），并加了一层
-/// 只对成年女性开放的「共振」—— 连接之后，可以邀请对方一起进入同一段节奏。
-/// 聊天仍然接回已有的真实聊天室：演示归演示，能真的说话的时候别假装能说话。
-///
-/// ★ 关于尺度：这里只写到「暗示」为止 —— 节奏、呼吸、声音、停下来。
-///   不描写具体动作，也不替用户说 consent：任何一方说停，就停。
+/// 定位：像同城交友 App 一样浏览「附近认真认识的人」——
+/// 距离、活跃时间、资料卡、兴趣标签、喜欢与打招呼。
+/// 所有资料都是演示用的假数据，不会上传，也不代表真实用户。
 library;
 
-import 'dart:async';
-import 'dart:io';
-
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 
-import '../../providers/diary_provider.dart';
 import '../../theme/haven.dart';
 import '../../widgets/glass_card.dart';
 import '../../widgets/haven_widgets.dart';
 import '../../widgets/spring_tap.dart';
+import '../chat_screen.dart';
 
-/// 共振时轮流浮起来的那几句 —— 只到「暗示」为止，不写具体动作。
-/// 想再露骨/再收敛，改这一张表就够了，别去散落的文案里找。
-const List<String> _kPrompts = <String>[
-  '把灯关掉。',
-  '身体是不是已经热了呀。',
-  '先别往下，等我。',
-  '跟着我的呼吸，慢一点。',
-  '膝盖软了也没有关系。',
-  '想象我就在你身后。',
-  '腰有没有跟着紧起来。',
-  '别咬着嘴唇。',
-  '慢一点，别让自己太快。',
-  '现在，告诉我你几分。',
-  '我要听你的声音。',
-  '这里只有我们，放开一点。',
-  '做得很好，继续。',
-  '我在。',
-  '今晚，你只准想我。',
-  '你可以停下来，随时都可以。',
+class _Person {
+  const _Person({
+    required this.id,
+    required this.name,
+    required this.initial,
+    required this.age,
+    required this.km,
+    required this.active,
+    required this.job,
+    required this.bio,
+    required this.tags,
+    required this.online,
+    required this.match,
+    required this.colorIndex,
+  });
+
+  final int id;
+  final String name;
+  final String initial;
+  final int age;
+  final double km;
+  final String active;
+  final String job;
+  final String bio;
+  final List<String> tags;
+  final bool online;
+  final int match;
+  final int colorIndex;
+
+  String get distanceText => km < 1
+      ? '${(km * 1000).round()}m'
+      : '${km.toStringAsFixed(1)}km';
+}
+
+const List<String> _kNames = <String>[
+  '林知夏', '阿柚', '鹿鸣', '南枝', '苏打水', '小熊软糖', '桑桑', '陈记盐汽水',
+  'Kiki', '一颗青柠', '晚风', '奶油小方', '江月', '小满', '芋泥波波', '白桃',
 ];
 
-/// 共振中她「发过来」的性挑逗 —— 到暗示为止，不写具体动作。
-/// 想更露骨 / 更收，改这一张表就够了。
-const List<String> _kTeases = <String>[
-  '刚才那下，声音漏出来了。',
-  '别装没事，我看见你抖了一下。',
-  '手再往下一点，我想听你呼吸乱掉。',
-  '你是不是已经在想我了。',
-  '慢一点，别这么快就到。',
-  '叫我的名字。',
-  '我想听你说「还要」。',
-  '乖，再忍一会。',
-  '你现在的样子，我很喜欢。',
-  '停一下，看着我。',
-  '别停，继续。',
-  '告诉我，现在几分。',
-  '今晚，{name}只准想我。',
-  '{name}，看着我。',
-  '做得很好，再一下。',
-  '把眼睛闭上，跟着我。',
-  '我想贴着你耳朵说话。',
+const List<String> _kJobs = <String>[
+  '插画师', '研究生', '咖啡师', '设计师', '编辑', '产品经理', '老师', '独立摄影师',
 ];
 
-/// 还没连接时，她轮流说给你听的那几句（陪伴感）
-const List<String> _kHerIdle = <String>[
-  '今晚的夜色很安静。',
-  '我在，不用一个人扛。',
-  '想聊什么都可以，或者什么都不说。',
-  '屏幕这么暗，你也在吗。',
-  '先别急着说话，听一会呼吸。',
+const List<String> _kBios = <String>[
+  '慢热，但熟了话很多。周末喜欢逛旧书店和喝手冲。',
+  '养了一只橘猫，会做一桌家常菜，求一个陪我散步的人。',
+  '夜跑爱好者和耳机收藏家，想认识一个不用解释就能聊天的人。',
+  '喜欢胶片和日落，不太会自拍，真人比头像好看一点。',
+  '在附近读书，闲的时候看电影，最近在学做甜点。',
+  '一个人住，喜欢把房间收拾得很干净，周末在家煮汤。',
+  '想找个能一起吃夜宵、一起吐槽生活的人，不着急。',
+  '咖啡续命，喜欢小动物，想慢一点认识一个人。',
+  '安静但有趣，能聊文学也能聊八卦，希望遇到真诚的人。',
+  '喜欢爬山和露营，周末总在路上，想找个人一起看看风景。',
+];
+
+const List<List<String>> _kTags = <List<String>>[
+  <String>['手冲咖啡', '猫', '逛书店'],
+  <String>['夜跑', '电影', '做饭'],
+  <String>['胶片', '日落', '独立音乐'],
+  <String>['烘焙', '甜品', '治愈'],
+  <String>['读书', '咖啡馆', '慢热'],
+  <String>['露营', '爬山', '摄影'],
+  <String>['追剧', '美食', '旅行'],
+  <String>['画画', '手工', '绿植'],
+];
+
+const List<String> _kActive = <String>[
+  '刚刚在线', '3 分钟前', '12 分钟前', '1 小时前', '2 小时前', '今天来过',
 ];
 
 class HavenSyncView extends StatefulWidget {
@@ -82,1212 +92,621 @@ class HavenSyncView extends StatefulWidget {
 }
 
 class _HavenSyncViewState extends State<HavenSyncView> {
-  static const List<String> _names = <String>['月亮船', 'Sappho', '薄荷', '晚风'];
+  static const List<String> _filters = <String>['全部', '在线', '附近', '高匹配'];
 
-  /// 共振节奏：慢 8s / 缓 5s / 急 3.2s 一拍
-  static const List<int> _tempoMs = <int>[8000, 5000, 3200];
-  static const List<String> _tempoLabels = <String>['慢', '缓', '急'];
+  final Set<int> _liked = <int>{};
+  final Set<int> _greeted = <int>{};
+  int _filter = 0;
+  int _round = 0;
 
-  bool _connected = false;
-  bool _connecting = false;
-  bool _syncing = false;
-  int _seconds = 0;
-  int _syncRounds = 0;
-  Timer? _syncTimer;
-
-  // ── 共振 ────────────────────────────────────────────────────────
-  bool _resonating = false;
-  int _resonanceSeconds = 0;
-  int _promptIndex = 0;
-  int _tempo = 1;
-  Timer? _resoTimer;
-  Timer? _promptTimer;
-
-  /// 双人共振：合拍度 0~100，两个人都在同一段节奏里时往上走
-  int _syncRate = 0;
-  Timer? _rateTimer;
-
-  /// 她刚刚发来的那句挑逗 / 回应
-  String? _herMessage;
-
-  /// 她正在输入（三个点）
-  bool _herTyping = false;
-
-  int _teaseIndex = 0;
-  Timer? _teaseTimer;
-  Timer? _typingTimer;
-
-  /// 你的昵称（连上时取一次，用来称呼你）
-  String _myName = '';
-
-  /// 40 秒没互动，她会先开口
-  Timer? _nudgeTimer;
-
-  /// 上一段共振结束后的余韵
-  int _lastSessionSeconds = 0;
-  int _lastRate = 0;
-  String? _afterglow;
-
-  int _herSeed = DateTime.now().millisecondsSinceEpoch;
-  String _herName = _names[0];
-
-  /// 未连接时轮播的「她」的陪伴短句
-  int _idleIndex = 0;
-  Timer? _idleTimer;
-
-  // 一次只飘一条，和网页的 .float-anim 行为一致
-  String? _floatText;
-  int _floatId = 0;
+  List<_Person> _people = const <_Person>[];
 
   @override
   void initState() {
     super.initState();
-    _idleTimer = Timer.periodic(const Duration(seconds: 5), (_) {
-      // 连上之后这段陪伴文案就不显示了，没必要再每 5 秒重建一次
-      if (!mounted || _connected) return;
-      setState(() => _idleIndex++);
-    });
+    _people = _generate(_round);
   }
 
-  @override
-  void dispose() {
-    _idleTimer?.cancel();
-    _syncTimer?.cancel();
-    _resoTimer?.cancel();
-    _promptTimer?.cancel();
-    _rateTimer?.cancel();
-    _teaseTimer?.cancel();
-    _typingTimer?.cancel();
-    _nudgeTimer?.cancel();
-    super.dispose();
+  List<_Person> _generate(int round) {
+    final rnd = List<int>.generate(40, (i) => (i * 37 + round * 53 + 17) % 97);
+    final list = <_Person>[];
+    for (int i = 0; i < 8; i++) {
+      final n = rnd[i];
+      final km = ((n % 86) + 3) / 10.0 + (i == 0 ? 0.0 : 0.1);
+      final online = n % 3 != 0;
+      final age = 19 + (n % 8);
+      final match = 68 + (n % 31);
+      list.add(_Person(
+        id: i + round * 10,
+        name: _kNames[(n + i * 3 + round) % _kNames.length],
+        initial: '',
+        age: age,
+        km: km,
+        active: online ? _kActive[n % 3] : _kActive[3 + n % 3],
+        job: _kJobs[(n + i) % _kJobs.length],
+        bio: _kBios[(n + i * 2 + round) % _kBios.length],
+        tags: _kTags[(n + i) % _kTags.length],
+        online: online,
+        match: match,
+        colorIndex: (n + i) % 8,
+      ));
+    }
+    return list;
   }
 
-  String _fmt(int seconds) {
-    final m = (seconds ~/ 60).toString().padLeft(2, '0');
-    final s = (seconds % 60).toString().padLeft(2, '0');
-    return m + ':' + s;
+  List<_Person> get _visible {
+    List<_Person> list = List<_Person>.of(_people);
+    switch (_filter) {
+      case 1:
+        list = list.where((p) => p.online).toList();
+        break;
+      case 2:
+        list = list.where((p) => p.km <= 3.0).toList();
+        break;
+      case 3:
+        list = list.where((p) => p.match >= 90).toList();
+        break;
+    }
+    return list;
   }
 
-  String get _timerText => _fmt(_seconds);
-
-  // ── 连接 ────────────────────────────────────────────────────────
-
-  Future<void> _connect() async {
-    if (_connecting) return;
-    setState(() => _connecting = true);
-
-    await Future<void>.delayed(const Duration(milliseconds: 1500));
-    if (!mounted) return;
-
-    final seed = DateTime.now().millisecondsSinceEpoch;
-    final name = context.read<DiaryProvider>().nickname.trim();
+  void _refresh() {
     setState(() {
-      _connecting = false;
-      _connected = true;
-      _herSeed = seed;
-      _herName = _names[seed % _names.length];
-      _myName = name;
-      _herMessage = null;
-      _herTyping = false;
-    });
-
-    // 先「正在输入」，再开口 —— 比直接弹一句话更像真人
-    _typingTimer?.cancel();
-    setState(() => _herTyping = true);
-    _typingTimer = Timer(const Duration(milliseconds: 1200), () {
-      if (!mounted) return;
-      final hello = _myName.isEmpty
-          ? '宝宝，你终于来了呀。'
-          : '宝宝，' + _myName + '。你终于来了呀。';
-      setState(() {
-        _herTyping = false;
-        _herMessage = hello;
-      });
-      _float(hello);
+      _round++;
+      _people = _generate(_round);
     });
   }
 
-  void _disconnect() {
-    _syncTimer?.cancel();
-    _resoTimer?.cancel();
-    _promptTimer?.cancel();
-    _rateTimer?.cancel();
-    _teaseTimer?.cancel();
-    _typingTimer?.cancel();
-    _nudgeTimer?.cancel();
+  void _like(_Person p) {
+    final was = _liked.contains(p.id);
     setState(() {
-      _connected = false;
-      _syncing = false;
-      _resonating = false;
-      _seconds = 0;
-      _resonanceSeconds = 0;
-      _syncRounds = 0;
-      _promptIndex = 0;
-      _syncRate = 0;
-      _herMessage = null;
-      _herTyping = false;
-      _afterglow = null;
-      _lastSessionSeconds = 0;
-      _lastRate = 0;
-      _floatText = null;
+      if (was) {
+        _liked.remove(p.id);
+      } else {
+        _liked.add(p.id);
+      }
     });
-    showHavenToast(context, '已断开连接');
+    if (!was && p.match >= 85) {
+      _showMatch(p);
+    } else if (!was) {
+      showHavenToast(context, '已把心意告诉对方，等待回应');
+    }
   }
 
-  void _float(String text) {
-    setState(() {
-      _floatText = text;
-      _floatId++;
-    });
-  }
-
-  // ── 共频（仪式）─────────────────────────────────────────────────
-
-  void _startSync() {
-    if (!_connected) return;
-    setState(() {
-      _syncing = true;
-      _seconds = 0;
-    });
-    _syncTimer?.cancel();
-    _syncTimer = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (!mounted) return;
-      setState(() => _seconds++);
-    });
-    _float('我准备好了，闭上眼睛了。');
-  }
-
-  void _stopSync() {
-    _syncTimer?.cancel();
-    setState(() {
-      _syncing = false;
-      _syncRounds++;
-    });
-    _float('刚才的共振很强烈，谢谢你。');
-  }
-
-  // ── 共振（成人向）──────────────────────────────────────────────
-
-  void _startResonance() {
-    if (!_connected || _resonating) return;
-    setState(() {
-      _resonating = true;
-      _resonanceSeconds = 0;
-      _promptIndex = 0;
-      _syncRate = 18;
-      _herMessage = null;
-      _herTyping = false;
-      _teaseIndex = 0;
-      _afterglow = null;
-    });
-
-    // 合拍度慢慢往上走：两个人还在同一段节奏里，才会到 100
-    _rateTimer?.cancel();
-    _rateTimer = Timer.periodic(const Duration(seconds: 2), (_) {
-      if (!mounted || !_resonating) return;
-      if (_syncRate >= 100) return;
-      setState(() => _syncRate = (_syncRate + 4).clamp(0, 100).toInt());
-    });
-
-    _resoTimer?.cancel();
-    _resoTimer = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (!mounted) return;
-      setState(() => _resonanceSeconds++);
-    });
-
-    _promptTimer?.cancel();
-    _promptTimer = Timer.periodic(const Duration(seconds: 14), (_) {
-      if (!mounted || !_resonating) return;
-      setState(() => _promptIndex = (_promptIndex + 1) % _kPrompts.length);
-      _float(_kPrompts[_promptIndex]);
-    });
-
-    _float('她也开始了。' + _kPrompts[0]);
-    _scheduleTease();
-    _armNudge();
-  }
-
-  /// 称呼你：没设昵称时去掉占位，用「你」兜底
-  String _withName(String line) {
-    final name = _myName.trim();
-    if (name.isNotEmpty) return line.replaceAll('{name}', name);
-    return line.replaceAll('{name}，', '').replaceAll('{name}', '你');
-  }
-
-  /// 她说一句话：打字时长跟句子长度走，长句慢、短句快
-  void _herSay(String line) {
-    final text = _withName(line);
-    _typingTimer?.cancel();
-    setState(() {
-      _herTyping = true;
-      _herMessage = null;
-    });
-
-    final ms = (700 + text.length * 90).clamp(900, 2800).toInt();
-    _typingTimer = Timer(Duration(milliseconds: ms), () {
-      if (!mounted) return;
-      setState(() {
-        _herTyping = false;
-        _herMessage = text;
-      });
-      _float(text);
-    });
-  }
-
-  /// 你 40 秒没动作，她先开口
-  void _armNudge() {
-    _nudgeTimer?.cancel();
-    if (!_resonating) return;
-    _nudgeTimer = Timer(const Duration(seconds: 40), () {
-      if (!mounted || !_resonating) return;
-      _herSay('还在吗宝宝。');
-    });
-  }
-
-  /// 每 7~13 秒，她「正在输入」1.5 秒，然后发来一句挑逗
-  void _scheduleTease() {
-    _teaseTimer?.cancel();
-    _teaseTimer = Timer(
-      Duration(seconds: 7 + (_teaseIndex % 4) * 2),
-      () {
-        if (!mounted || !_resonating) return;
-        final line = _kTeases[_teaseIndex % _kTeases.length];
-        _teaseIndex++;
-        _herSay(line);
-        _scheduleTease();
-      },
+  void _greet(_Person p) {
+    setState(() => _greeted.add(p.id));
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => const ChatScreen()),
     );
   }
 
-  void _stopResonance() {
-    final seconds = _resonanceSeconds;
-    final rate = _syncRate;
-
-    _resoTimer?.cancel();
-    _promptTimer?.cancel();
-    _rateTimer?.cancel();
-    _teaseTimer?.cancel();
-    _typingTimer?.cancel();
-    _nudgeTimer?.cancel();
-
-    setState(() {
-      _resonating = false;
-      _herTyping = false;
-      _herMessage = null;
-      _lastSessionSeconds = seconds;
-      _lastRate = rate;
-      if (seconds >= 3) {
-        final glow = rate >= 70
-            ? '刚才很合拍。现在别急着起来，先抱一会自己。'
-            : '下次可以再慢一点。不用勉强，我在。';
-        _afterglow = _myName.isEmpty ? glow : _myName + '，' + glow;
-      }
-    });
-    _float('结束了。抱抱自己，记得喝口温水。');
+  void _openProfile(_Person p) {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      builder: (_) => _ProfileSheet(
+        person: p,
+        liked: _liked.contains(p.id),
+        onLike: () {
+          Navigator.of(context).pop();
+          _like(p);
+        },
+        onGreet: () {
+          Navigator.of(context).pop();
+          _greet(p);
+        },
+      ),
+    );
   }
 
-  /// 共振中「对她说」—— 她会给一句回应，快/慢会真的改节奏
-  void _quickSay(String word) {
-    if (!_resonating) return;
-
-    if (word == '停一下') {
-      _stopResonance();
-      return;
-    }
-
-    String reply;
-    if (word == '再快一点') {
-      setState(() {
-        _tempo = (_tempo + 1).clamp(0, _tempoLabels.length - 1).toInt();
-        _syncRate = (_syncRate + 6).clamp(0, 100).toInt();
-      });
-      reply = '那就快一点，跟着我。';
-    } else if (word == '慢一点') {
-      setState(() {
-        _tempo = (_tempo - 1).clamp(0, _tempoLabels.length - 1).toInt();
-        _syncRate = (_syncRate - 4).clamp(0, 100).toInt();
-      });
-      reply = '好，慢下来，别急。';
-    } else {
-      reply = '我在。';
-    }
-
-    _typingTimer?.cancel();
-    setState(() {
-      _herTyping = false;
-      _herMessage = reply;
-    });
-    _float(reply);
-    // 快捷回应会打断「正在输入」，这里把挑逗的节奏接回去，别让后面断档
-    _scheduleTease();
-    _armNudge();
+  Future<void> _showMatch(_Person p) async {
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => Dialog(
+        backgroundColor: HavenColors.bgSoft,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(HavenColors.radiusCard),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(24, 26, 24, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              _Avatar(person: p, size: 62),
+              const SizedBox(height: HavenSpace.sm),
+              Text('你们互相心动了',
+                  style: HavenColors.viewTitle),
+              const SizedBox(height: HavenSpace.xs),
+              Text(
+                '你和 ${p.name} 都点了喜欢 · 匹配度 ${p.match}%',
+                textAlign: TextAlign.center,
+                style: HavenColors.small,
+              ),
+              const SizedBox(height: HavenSpace.lg),
+              HavenButton(
+                label: '打个招呼',
+                expand: true,
+                onPressed: () {
+                  Navigator.of(ctx).pop();
+                  _greet(p);
+                },
+              ),
+              const SizedBox(height: HavenSpace.xs),
+              SpringTap(
+                onTap: () => Navigator.of(ctx).pop(),
+                child: Padding(
+                  padding: const EdgeInsets.all(8),
+                  child: Text('再看看', style: HavenColors.small),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
-
-  // ── 渲染 ────────────────────────────────────────────────────────
 
   @override
   Widget build(BuildContext context) {
     final bottom = MediaQuery.paddingOf(context).bottom;
-    final profile = context.watch<DiaryProvider>();
+    final list = _visible;
 
-    return Stack(
+    return ListView(
+      padding: EdgeInsets.fromLTRB(
+          HavenSpace.page, 6, HavenSpace.page, 30 + bottom),
+      physics: const BouncingScrollPhysics(
+        parent: AlwaysScrollableScrollPhysics(),
+      ),
       children: <Widget>[
-        ListView(
-          padding: EdgeInsets.fromLTRB(HavenSpace.page, 6, 20, 30 + bottom),
-          physics: const BouncingScrollPhysics(
-            parent: AlwaysScrollableScrollPhysics(),
+        FadeUpIn(
+          child: HavenSectionTitle(
+            title: '同城心动',
+            note: '附近认真认识的人',
           ),
-          children: <Widget>[
-            FadeUpIn(
-              child: HavenSectionTitle(
-                title: '同频小屋',
-                note: '只属于两个人的频率',
-              ),
-            ),
-            FadeUpIn(
-              delay: const Duration(milliseconds: 60),
-              child: _connected ? _buildActive(profile) : _buildIdle(),
-            ),
-            const SizedBox(height: 16),
-            FadeUpIn(
-              delay: const Duration(milliseconds: 140),
-              child: const HavenTip(
-                title: '只属于两个人的边界',
-                body: '共振是陪你的一段节奏：任何一方说停，就停；'
-                    '不舒服就退出来，不需要解释。'
-                    '「聊天室」是真实的公共房间 —— 请不要在里面透露住址、'
-                    '真实姓名或任何能定位到你的信息。',
-              ),
-            ),
-          ],
         ),
-        if (_floatText != null)
-          DanmakuFloat(
-            key: ValueKey<int>(_floatId),
-            text: _floatText!,
-            bottom: 150,
-            onDone: () {
-              if (mounted) setState(() => _floatText = null);
-            },
+        FadeUpIn(
+          delay: const Duration(milliseconds: 40),
+          child: _buildLocationBar(),
+        ),
+        const SizedBox(height: HavenSpace.sm),
+        FadeUpIn(
+          delay: const Duration(milliseconds: 80),
+          child: SizedBox(
+            height: 36,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: _filters.length,
+              separatorBuilder: (_, __) => const SizedBox(width: HavenSpace.xs),
+              itemBuilder: (context, i) => HavenChip(
+                label: _filters[i],
+                selected: _filter == i,
+                onTap: () => setState(() => _filter = i),
+              ),
+            ),
           ),
+        ),
+        const SizedBox(height: HavenSpace.sm),
+        if (list.isEmpty)
+          FadeUpIn(
+            child: GlassCard(
+              padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 20),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Text('这里暂时没有人',
+                      style: HavenColors.cardTitle),
+                  const SizedBox(height: HavenSpace.xxs),
+                  Text('换个筛选条件，或者换一批看看', style: HavenColors.small),
+                ],
+              ),
+            ),
+          )
+        else
+          for (int i = 0; i < list.length; i++)
+            FadeUpIn(
+              delay: Duration(milliseconds: 50 + i * 25),
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: HavenSpace.sm),
+                child: _PersonCard(
+                  person: list[i],
+                  liked: _liked.contains(list[i].id),
+                  greeted: _greeted.contains(list[i].id),
+                  onTap: () => _openProfile(list[i]),
+                  onLike: () => _like(list[i]),
+                  onGreet: () => _greet(list[i]),
+                ),
+              ),
+            ),
+        const SizedBox(height: HavenSpace.xs),
+        Center(
+          child: SpringTap(
+            onTap: _refresh,
+            pressedScale: 0.95,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              child: Text('换一批看看', style: HavenColors.label),
+            ),
+          ),
+        ),
+        const SizedBox(height: HavenSpace.sm),
+        Text(
+          '以上均为演示用的模拟资料，不代表真实用户',
+          textAlign: TextAlign.center,
+          style: HavenColors.footnote,
+        ),
       ],
     );
   }
 
-  Widget _buildIdle() {
+  Widget _buildLocationBar() {
+    final online = _people.where((p) => p.online).length;
     return GlassCard(
-      padding: const EdgeInsets.fromLTRB(24, 40, 24, 40),
-      child: Column(
-        children: <Widget>[
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: <Widget>[
-              MoeAvatar(seed: _herSeed, size: 56, circular: true),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 14),
-                child: Text(
-                  '·',
-                  style: TextStyle(
-                    fontFamily: HavenColors.serif,
-                    fontSize: 22,
-                    color: HavenColors.inkFaint,
-                  ),
-                ),
-              ),
-              MoeAvatar(seed: _herSeed + 9, size: 56, circular: true),
-            ],
-          ),
-          const SizedBox(height: 26),
-          Text(
-            '在这里，你可以找到懂你的女孩。\n'
-            '建立连接之后，可以聊天，也可以一起共振。',
-            textAlign: TextAlign.center,
-            style: HavenColors.body,
-          ),
-          const SizedBox(height: 20),
-          AnimatedSwitcher(
-            duration: const Duration(milliseconds: 600),
-            switchInCurve: Curves.easeOutCubic,
-            switchOutCurve: Curves.easeInCubic,
-            transitionBuilder: (child, animation) {
-              return FadeTransition(
-                opacity: animation,
-                child: SlideTransition(
-                  position: Tween<Offset>(
-                    begin: const Offset(0, 0.25),
-                    end: Offset.zero,
-                  ).animate(animation),
-                  child: child,
-                ),
-              );
-            },
-            child: Text(
-              _kHerIdle[_idleIndex % _kHerIdle.length],
-              key: ValueKey<int>(_idleIndex),
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontFamily: HavenColors.serif,
-                fontSize: 15.5,
-                height: 1.8,
-                letterSpacing: 1.2,
-                color: HavenColors.rose,
-              ),
-            ),
-          ),
-          const SizedBox(height: 24),
-          HavenButton(
-            label: _connecting ? '正在建立私密连接…' : '寻找同频女孩 / MATCH',
-            expand: true,
-            height: 52,
-            onPressed: _connecting ? null : _connect,
-          ),
-          if (_connecting) ...<Widget>[
-            const SizedBox(height: 18),
-            const HavenPulse(size: 8),
-          ],
-        ],
-      ),
-    );
-  }
-
-  Widget _buildActive(DiaryProvider profile) {
-    return Column(
-      children: <Widget>[
-        Row(
-          children: <Widget>[
-            Expanded(
-              child: Text(
-                _resonating
-                    ? 'STATUS: 共振中'
-                    : (_syncing ? 'STATUS: 共频中' : 'STATUS: 已连接'),
-                style: TextStyle(
-                  fontFamily: HavenColors.sans,
-                  fontSize: 13,
-                  letterSpacing: 2,
-                  color: HavenColors.rose,
-                ),
-              ),
-            ),
-            SpringTap(
-              onTap: _disconnect,
-              pressedScale: 0.94,
-              child: Text(
-                '断开连接',
-                style: TextStyle(
-                  fontFamily: HavenColors.sans,
-                  fontSize: 12,
-                  letterSpacing: 0.5,
-                  color: HavenColors.rose.withValues(alpha: 0.9),
-                ),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 14),
-        IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              Expanded(
-                child: _halfScreen(
-                  isMe: true,
-                  avatar: _ProfileAvatar(
-                    url: profile.avatarUrl,
-                    fallbackSeed: _herSeed + 3,
-                    size: 76,
-                  ),
-                  name: profile.nickname.trim().isEmpty
-                      ? '我'
-                      : profile.nickname.trim(),
-                  status: _resonating
-                      ? '共振中...'
-                      : (_syncing ? '共频中...' : '准备就绪'),
-                  live: _resonating,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: _halfScreen(
-                  isMe: false,
-                  avatar: MoeAvatar(
-                    seed: _herSeed,
-                    size: 76,
-                    circular: true,
-                  ),
-                  name: _herName,
-                  status: _herTyping
-                      ? '正在输入...'
-                      : (_resonating
-                          ? '共振中...'
-                          : (_syncing ? '共频中...' : '准备就绪')),
-                  live: _resonating || _herTyping,
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 14),
-        _buildSyncPanel(),
-        const SizedBox(height: 14),
-        _buildResonanceCard(),
-        const SizedBox(height: 14),
-      ],
-    );
-  }
-
-  Widget _halfScreen({
-    required bool isMe,
-    required Widget avatar,
-    required String name,
-    required String status,
-    bool live = false,
-  }) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 26),
-      decoration: BoxDecoration(
-        color: HavenColors.glass,
-        borderRadius: BorderRadius.circular(HavenColors.radiusCard),
-        border: Border.all(
-          color: _resonating
-              ? HavenColors.roseEdge
-              : HavenColors.glassBorder,
-        ),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          avatar,
-          const SizedBox(height: 16),
-          Text(
-            name,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontFamily: HavenColors.sans,
-              fontSize: 14,
-              letterSpacing: 1,
-              color: HavenColors.inkStrong,
-            ),
-          ),
-          const SizedBox(height: 6),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: <Widget>[
-              if (live) ...<Widget>[
-                const HavenPulse(size: 6),
-                const SizedBox(width: 6),
-              ],
-              Text(
-                status,
-                style: TextStyle(
-                  fontFamily: HavenColors.sans,
-                  fontSize: 12,
-                  color: _resonating ? HavenColors.rose : HavenColors.inkFaint,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          Text(
-            isMe ? 'YOU' : 'HER',
-            style: HavenColors.eyebrow,
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildSyncPanel() {
-    return CustomPaint(
-      painter: _DashedPainter(color: HavenColors.hairline),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 22),
-        child: Column(
-          children: <Widget>[
-            RollingDigits(
-              text: _timerText,
-              style: HavenColors.timer(size: 36),
-            ),
-            const SizedBox(height: 12),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: <Widget>[
-                HavenButton(
-                  label: _syncing
-                      ? '结束共频'
-                      : (_syncRounds > 0 ? '再来一次' : '发起共频'),
-                  type: _syncing
-                      ? HavenButtonType.danger
-                      : HavenButtonType.primary,
-                  height: 42,
-                  onPressed: _syncing ? _stopSync : _startSync,
-                ),
-              ],
-            ),
-            const SizedBox(height: 14),
-            Text(
-              _syncing
-                  ? '双端计时已同步，请感受此刻的频率...'
-                  : (_syncRounds > 0
-                      ? '共频结束，记得喝杯温水。'
-                      : '点击「发起共频」，邀请对方一起进入身体的感知时刻'),
-              textAlign: TextAlign.center,
-              style: HavenColors.small,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  // ── 双人共振 ────────────────────────────────────────────────────
-
-  Widget _buildResonanceCard() {
-    final prompt = _kPrompts[_promptIndex];
-    final period = Duration(milliseconds: _tempoMs[_tempo]);
-
-    return GlassCard(
-      padding: const EdgeInsets.all(20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          Row(
-            children: <Widget>[
-              Expanded(
-                child: Text(
-                  '双人共振 / TOGETHER',
-                  style: TextStyle(
-                    fontFamily: HavenColors.serif,
-                    fontSize: 16,
-                    letterSpacing: 1,
-                    color: HavenColors.inkStrong,
-                  ),
-                ),
-              ),
-              Text(
-                _resonating ? ' 陪伴 · LIVE' : ' 陪伴',
-                style: TextStyle(
-                  fontFamily: HavenColors.sans,
-                  fontSize: 10.5,
-                  letterSpacing: 1.5,
-                  color: _resonating ? HavenColors.rose : HavenColors.inkFaint,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Text(
-            '连接之后，你可以邀请她一起。她那边会同步开始，节奏共享，随时可以停。',
-            style: HavenColors.caption,
-          ),
-          const SizedBox(height: 18),
-          Center(
-            child: _ResonancePulse(
-              active: _resonating,
-              period: period,
-              label: _resonating ? '共振中' : '共振',
-            ),
-          ),
-          const SizedBox(height: 14),
-          Center(
-            child: RollingDigits(
-              text: _fmt(_resonanceSeconds),
-              style: HavenColors.timer(size: 30),
-            ),
-          ),
-          _buildRateRow(),
-          const SizedBox(height: 14),
-          AnimatedSwitcher(
-            duration: const Duration(milliseconds: 420),
-            switchInCurve: Curves.easeOutCubic,
-            switchOutCurve: Curves.easeInCubic,
-            child: Container(
-              key: ValueKey<int>(_promptIndex),
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-              decoration: BoxDecoration(
-                color: HavenColors.roseWash,
-                borderRadius: BorderRadius.circular(HavenColors.radiusSm),
-                border: Border.all(color: HavenColors.roseEdge),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(
-                    _resonating ? 'HER VOICE' : 'BEFORE YOU START',
-                    style: HavenColors.eyebrow.copyWith(
-                      color: HavenColors.rose,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    _resonating
-                        ? prompt
-                        : '先确认彼此都想。开始之后，任何一方说停，就停。',
-                    style: TextStyle(
-                      fontFamily: HavenColors.sans,
-                      fontSize: 13.5,
-                      height: 1.8,
-                      letterSpacing: 0.5,
-                      color: HavenColors.inkSoft,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          AnimatedSwitcher(
-            duration: const Duration(milliseconds: 320),
-            switchInCurve: Curves.easeOutCubic,
-            switchOutCurve: Curves.easeInCubic,
-            child: (_herTyping || _herMessage != null)
-                ? Container(
-                    key: ValueKey<String>(
-                      _herTyping ? 'typing' : (_herMessage ?? ''),
-                    ),
-                    margin: const EdgeInsets.only(top: 12),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 10,
-                    ),
-                    decoration: BoxDecoration(
-                      color: HavenColors.inkStrong.withValues(alpha: 0.04),
-                      borderRadius: BorderRadius.circular(HavenColors.radiusChip),
-                    ),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        Text(
-                          '她',
-                          style: TextStyle(
-                            fontFamily: HavenColors.serif,
-                            fontSize: 12,
-                            letterSpacing: 1,
-                            color: HavenColors.rose,
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: _herTyping
-                              ? const _TypingDots()
-                              : Text(
-                                  _herMessage!,
-                                  style: TextStyle(
-                                    fontFamily: HavenColors.sans,
-                                    fontSize: 13,
-                                    height: 1.7,
-                                    color: HavenColors.inkSoft,
-                                  ),
-                                ),
-                        ),
-                      ],
-                    ),
-                  )
-                : const SizedBox(height: 0),
-          ),
-          if (_resonating) ...<Widget>[
-            const SizedBox(height: 16),
-            Text('对她说', style: HavenColors.small),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: <Widget>[
-                for (final word in const <String>['嗯', '再快一点', '慢一点', '停一下'])
-                  HavenChip(
-                    label: word,
-                    onTap: () => _quickSay(word),
-                  ),
-              ],
-            ),
-          ],
-          const SizedBox(height: 16),
-          Row(
-            children: <Widget>[
-              Expanded(
-                child: Text(
-                  '节奏',
-                  style: HavenColors.small,
-                ),
-              ),
-              for (int i = 0; i < _tempoLabels.length; i++) ...<Widget>[
-                if (i > 0) const SizedBox(width: 8),
-                HavenChip(
-                  label: _tempoLabels[i],
-                  selected: _tempo == i,
-                  onTap: () {
-                    setState(() => _tempo = i);
-                    if (_resonating) _armNudge();
-                  },
-                ),
-              ],
-            ],
-          ),
-          const SizedBox(height: 18),
-          HavenButton(
-            label: _resonating ? '结束共振' : '和她一起共振',
-            type: _resonating
-                ? HavenButtonType.danger
-                : HavenButtonType.primary,
-            expand: true,
-            icon: _resonating ? Icons.stop_rounded : Icons.favorite,
-            onPressed: _resonating ? _stopResonance : _startResonance,
-          ),
-          const SizedBox(height: 10),
-          Text(
-            '不用开摄像头，也不用露脸。声音和节奏留在你们之间。',
-            textAlign: TextAlign.center,
-            style: HavenColors.small,
-          ),
-          if (!_resonating && _afterglow != null) ...<Widget>[
-            const SizedBox(height: 16),
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: HavenColors.glassSunken,
-                borderRadius: BorderRadius.circular(HavenColors.radiusSm),
-                border: Border.all(color: HavenColors.hairline),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Row(
-                    children: <Widget>[
-                      Expanded(
-                        child: Text(
-                          '刚刚 · 你们一起',
-                          style: HavenColors.eyebrow,
-                        ),
-                      ),
-                      Text(
-                        _fmt(_lastSessionSeconds) +
-                            ' · ' +
-                            _lastRate.toString() +
-                            '%',
-                        style: TextStyle(
-                          fontFamily: HavenColors.serif,
-                          fontSize: 12,
-                          letterSpacing: 0.5,
-                          color: HavenColors.inkFaint,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    '她：' + _afterglow!,
-                    style: TextStyle(
-                      fontFamily: HavenColors.sans,
-                      fontSize: 13,
-                      height: 1.7,
-                      color: HavenColors.inkSoft,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-
-  /// 合拍度：两个人还在同一段节奏里，才会走到 100%
-  Widget _buildRateRow() {
-    if (!_resonating && _lastRate == 0) return const SizedBox.shrink();
-    final rate = _resonating ? _syncRate : _lastRate;
-
-    return Padding(
-      padding: const EdgeInsets.only(top: 14, bottom: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       child: Row(
         children: <Widget>[
-          Text('合拍度', style: HavenColors.small),
-          const SizedBox(width: 10),
-          Expanded(child: HavenBar(value: rate / 100)),
-          const SizedBox(width: 10),
-          Text(
-            rate.toString() + '%',
-            style: TextStyle(
-              fontFamily: HavenColors.serif,
-              fontSize: 13,
-              letterSpacing: 0.5,
+          Icon(Icons.location_on_outlined,
+              size: 17, color: HavenColors.rose),
+          const SizedBox(width: 6),
+          Text('上海 · 静安', style: HavenColors.cardTitle),
+          const SizedBox(width: 8),
+          Text('约 ${online * 12 + 34} 人在线', style: HavenColors.small),
+          const Spacer(),
+          Container(
+            width: 7,
+            height: 7,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
               color: HavenColors.rose,
             ),
           ),
+          const SizedBox(width: 5),
+          Text('正在附近', style: HavenColors.small),
         ],
       ),
     );
   }
-
 }
 
-// ══════════════════════════════════════════════════════════════════════
-// 共振脉冲 —— 三圈错拍的玫瑰光环，节奏可调
-// ══════════════════════════════════════════════════════════════════════
+// ══════════════════════════════════════════════════════════════════
+// 头像
+// ══════════════════════════════════════════════════════════════════
 
-class _ResonancePulse extends StatefulWidget {
-  const _ResonancePulse({
-    required this.active,
-    required this.period,
-    required this.label,
-  });
+class _Avatar extends StatelessWidget {
+  const _Avatar({required this.person, this.size = 52});
 
-  final bool active;
-  final Duration period;
-  final String label;
-
-  @override
-  State<_ResonancePulse> createState() => _ResonancePulseState();
-}
-
-class _ResonancePulseState extends State<_ResonancePulse>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _ctrl = AnimationController(
-    vsync: this,
-    duration: widget.period,
-  );
-
-  @override
-  void initState() {
-    super.initState();
-    if (widget.active) _ctrl.repeat();
-  }
-
-  @override
-  void didUpdateWidget(covariant _ResonancePulse oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (widget.period != oldWidget.period) {
-      _ctrl
-        ..stop()
-        ..duration = widget.period;
-      if (widget.active) _ctrl.repeat();
-    }
-    if (widget.active && !oldWidget.active) {
-      _ctrl.repeat();
-    } else if (!widget.active && oldWidget.active) {
-      _ctrl.stop();
-    }
-  }
-
-  @override
-  void dispose() {
-    _ctrl.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: 170,
-      height: 170,
-      child: AnimatedBuilder(
-        animation: _ctrl,
-        builder: (context, child) {
-          final v = widget.active ? _ctrl.value : 0.0;
-          return Stack(
-            alignment: Alignment.center,
-            children: <Widget>[
-              for (int i = 0; i < 3; i++)
-                _ring((v + i / 3) % 1.0, widget.active),
-              child!,
-            ],
-          );
-        },
-        child: Container(
-          width: 96,
-          height: 96,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            gradient: RadialGradient(
-              colors: <Color>[
-                HavenColors.rose.withValues(alpha: 0.28),
-                HavenColors.rose.withValues(alpha: 0.04),
-              ],
-            ),
-            border: Border.all(
-              color: widget.active
-                  ? HavenColors.rose
-                  : HavenColors.roseEdge,
-            ),
-            boxShadow: <BoxShadow>[
-              BoxShadow(
-                color: HavenColors.rose.withValues(
-                  alpha: widget.active ? 0.30 : 0.12,
-                ),
-                blurRadius: 34,
-                spreadRadius: 2,
-              ),
-            ],
-          ),
-          child: Text(
-            widget.label,
-            style: TextStyle(
-              fontFamily: HavenColors.serif,
-              fontSize: 13,
-              letterSpacing: 3,
-              color: HavenColors.rose,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _ring(double t, bool active) {
-    return Opacity(
-      opacity: active ? (1 - t) * 0.55 : 0.14,
-      child: Transform.scale(
-        scale: 0.72 + 0.52 * t,
-        child: Container(
-          width: 150,
-          height: 150,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            border: Border.all(color: HavenColors.rose),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// 她「正在输入」的三个点 —— 只在 1.5 秒的输入窗口里跑
-class _TypingDots extends StatefulWidget {
-  const _TypingDots();
-
-  @override
-  State<_TypingDots> createState() => _TypingDotsState();
-}
-
-class _TypingDotsState extends State<_TypingDots>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _ctrl = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1000),
-  )..repeat();
-
-  @override
-  void dispose() {
-    _ctrl.dispose();
-    super.dispose();
-  }
-
-  double _tri(int i) {
-    final t = (_ctrl.value + i * 0.18) % 1.0;
-    return t < 0.5 ? t * 2 : (1 - t) * 2;
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _ctrl,
-      builder: (context, _) {
-        return Row(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            for (int i = 0; i < 3; i++)
-              Padding(
-                padding: EdgeInsets.only(right: i == 2 ? 0 : 5),
-                child: Opacity(
-                  opacity: 0.25 + 0.65 * _tri(i),
-                  child: Container(
-                    width: 5,
-                    height: 5,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: HavenColors.rose,
-                    ),
-                  ),
-                ),
-              ),
-          ],
-        );
-      },
-    );
-  }
-}
-
-/// 我自己的头像：可能是云端 URL，也可能是本机文件，还可能没设
-class _ProfileAvatar extends StatelessWidget {
-  const _ProfileAvatar({
-    required this.url,
-    required this.fallbackSeed,
-    this.size = 76,
-  });
-
-  final String url;
-  final int fallbackSeed;
+  final _Person person;
   final double size;
 
   @override
   Widget build(BuildContext context) {
-    if (url.trim().isEmpty) {
-      return MoeAvatar(seed: fallbackSeed, size: size, circular: true);
-    }
-
-    final trimmed = url.trim();
-    Widget child;
-    if (trimmed.startsWith('http')) {
-      child = CachedNetworkImage(
-        imageUrl: trimmed,
-        fit: BoxFit.cover,
-        errorWidget: (_, __, ___) =>
-            MoeAvatar(seed: fallbackSeed, size: size, circular: true),
-      );
-    } else {
-      child = Image.file(
-        File(trimmed),
-        fit: BoxFit.cover,
-        errorBuilder: (_, __, ___) =>
-            MoeAvatar(seed: fallbackSeed, size: size, circular: true),
-      );
-    }
-
+    const palette = <Color>[
+      Color(0xFF5E8C7B),
+      Color(0xFF8A9A6B),
+      Color(0xFFBFA277),
+      Color(0xFF7E98AB),
+      Color(0xFFC98A5E),
+      Color(0xFF8C7F74),
+      Color(0xFF6F8F7E),
+      Color(0xFF9B8E6C),
+    ];
+    final color = palette[person.colorIndex % palette.length];
+    final letter = person.name.isEmpty ? '?' : person.name.substring(0, 1);
     return Container(
       width: size,
       height: size,
-      clipBehavior: Clip.antiAlias,
+      alignment: Alignment.center,
       decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.18),
         shape: BoxShape.circle,
-        border: Border.all(color: HavenColors.glassBorder),
+        border: Border.all(color: color.withValues(alpha: 0.45)),
       ),
-      child: child,
+      child: Text(
+        letter,
+        style: TextStyle(
+          fontFamily: HavenColors.serif,
+          fontSize: size * 0.38,
+          color: color,
+        ),
+      ),
     );
   }
 }
 
-/// 虚线框（网页的 1px dashed）
-class _DashedPainter extends CustomPainter {
-  const _DashedPainter({required this.color});
+// ══════════════════════════════════════════════════════════════════
+// 资料卡
+// ══════════════════════════════════════════════════════════════════
 
-  final Color color;
+class _PersonCard extends StatelessWidget {
+  const _PersonCard({
+    required this.person,
+    required this.liked,
+    required this.greeted,
+    required this.onTap,
+    required this.onLike,
+    required this.onGreet,
+  });
+
+  final _Person person;
+  final bool liked;
+  final bool greeted;
+  final VoidCallback onTap;
+  final VoidCallback onLike;
+  final VoidCallback onGreet;
 
   @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1;
-
-    final path = Path()
-      ..addRRect(
-        RRect.fromRectAndRadius(
-          Rect.fromLTWH(0.5, 0.5, size.width - 1, size.height - 1),
-          const Radius.circular(14),
+  Widget build(BuildContext context) {
+    return SpringTap(
+      onTap: onTap,
+      pressedScale: 0.985,
+      child: Container(
+        padding: const EdgeInsets.all(HavenSpace.md),
+        decoration: BoxDecoration(
+          color: HavenColors.glassOpaque,
+          borderRadius: BorderRadius.circular(HavenColors.radiusSm),
+          border: Border.all(color: HavenColors.glassBorder),
+          boxShadow: HavenColors.glassShadow(lift: 0.5),
         ),
-      );
-
-    for (final metric in path.computeMetrics()) {
-      double d = 0;
-      while (d < metric.length) {
-        final end = d + 4 > metric.length ? metric.length : d + 4;
-        canvas.drawPath(metric.extractPath(d, end), paint);
-        d = end + 4;
-      }
-    }
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Stack(
+                  clipBehavior: Clip.none,
+                  children: <Widget>[
+                    _Avatar(person: person, size: 50),
+                    if (person.online)
+                      Positioned(
+                        right: 0,
+                        bottom: 0,
+                        child: Container(
+                          width: 12,
+                          height: 12,
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF5E8C7B),
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: HavenColors.glassOpaque,
+                              width: 2,
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+                const SizedBox(width: HavenSpace.sm),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Row(
+                        children: <Widget>[
+                          Flexible(
+                            child: Text(
+                              person.name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: HavenColors.cardTitle,
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          Text('${person.age}',
+                              style: HavenColors.small),
+                        ],
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        '${person.job} · ${person.distanceText} · ${person.active}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: HavenColors.small,
+                      ),
+                    ],
+                  ),
+                ),
+                SpringTap(
+                  onTap: onLike,
+                  pressedScale: 0.85,
+                  child: Padding(
+                    padding: const EdgeInsets.only(left: 6),
+                    child: Icon(
+                      liked
+                          ? Icons.favorite_rounded
+                          : Icons.favorite_border_rounded,
+                      size: 22,
+                      color: liked
+                          ? HavenColors.rose
+                          : HavenColors.inkFaint,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: HavenSpace.sm),
+            Text(
+              person.bio,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: HavenColors.body,
+            ),
+            const SizedBox(height: HavenSpace.sm),
+            Row(
+              children: <Widget>[
+                Expanded(
+                  child: Wrap(
+                    spacing: 6,
+                    runSpacing: 4,
+                    children: <Widget>[
+                      for (final t in person.tags)
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 8, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: HavenColors.glassSunken,
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: Text(t, style: HavenColors.small),
+                        ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Text('匹配 ${person.match}%', style: HavenColors.small),
+              ],
+            ),
+            const SizedBox(height: HavenSpace.sm),
+            Row(
+              children: <Widget>[
+                Expanded(
+                  child: HavenButton(
+                    label: greeted ? '继续聊' : '打个招呼',
+                    expand: true,
+                    height: 40,
+                    onPressed: onGreet,
+                  ),
+                ),
+                const SizedBox(width: HavenSpace.xs),
+                HavenButton(
+                  label: liked ? '已喜欢' : '喜欢',
+                  type: HavenButtonType.ghost,
+                  height: 40,
+                  onPressed: onLike,
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
   }
+}
+
+// ══════════════════════════════════════════════════════════════════
+// 资料详情
+// ══════════════════════════════════════════════════════════════════
+
+class _ProfileSheet extends StatelessWidget {
+  const _ProfileSheet({
+    required this.person,
+    required this.liked,
+    required this.onLike,
+    required this.onGreet,
+  });
+
+  final _Person person;
+  final bool liked;
+  final VoidCallback onLike;
+  final VoidCallback onGreet;
 
   @override
-  bool shouldRepaint(covariant _DashedPainter oldDelegate) =>
-      oldDelegate.color != color;
+  Widget build(BuildContext context) {
+    final bottom = MediaQuery.paddingOf(context).bottom;
+    return Container(
+      padding: EdgeInsets.fromLTRB(
+          HavenSpace.page, HavenSpace.md, HavenSpace.page, HavenSpace.lg + bottom),
+      decoration: BoxDecoration(
+        color: HavenColors.bgSoft,
+        borderRadius: const BorderRadius.vertical(
+          top: Radius.circular(HavenColors.radiusCard),
+        ),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Center(
+            child: Container(
+              width: 36,
+              height: 4,
+              decoration: BoxDecoration(
+                color: HavenColors.hairline,
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+          ),
+          const SizedBox(height: HavenSpace.lg),
+          Row(
+            children: <Widget>[
+              _Avatar(person: person, size: 66),
+              const SizedBox(width: HavenSpace.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Row(
+                      children: <Widget>[
+                        Flexible(
+                          child: Text(
+                            person.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: HavenColors.viewTitle,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Text('${person.age} 岁', style: HavenColors.small),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      '${person.job} · ${person.distanceText}',
+                      style: HavenColors.small,
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      person.online ? '当前在线' : person.active,
+                      style: HavenColors.small,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: HavenSpace.md),
+          Text(
+            person.bio,
+            style: HavenColors.body,
+          ),
+          const SizedBox(height: HavenSpace.md),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: <Widget>[
+              for (final t in person.tags)
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: HavenColors.glassSunken,
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  child: Text(t, style: HavenColors.small),
+                ),
+            ],
+          ),
+          const SizedBox(height: HavenSpace.md),
+          Row(
+            children: <Widget>[
+              Expanded(
+                child: HavenButton(
+                  label: '打个招呼',
+                  expand: true,
+                  onPressed: onGreet,
+                ),
+              ),
+              const SizedBox(width: HavenSpace.xs),
+              HavenButton(
+                label: liked ? '已喜欢' : '喜欢',
+                type: HavenButtonType.ghost,
+                onPressed: onLike,
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
 }

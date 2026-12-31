@@ -205,8 +205,8 @@ class _BiliGlassAppState extends State<BiliGlassApp> {
           debugShowCheckedModeBanner: false,
           theme: AppTheme.lightTheme,
           darkTheme: AppTheme.darkTheme,
-          // ★ 网页只有暗色。要做 1:1 的观感，就不再跟随系统切浅色了。
-          themeMode: ThemeMode.dark,
+          // ★ 默认「奶油白」皮肤；想切回夜色版把这里改成 ThemeMode.dark
+          themeMode: ThemeMode.light,
           builder: (context, child) {
             DiaryPalette.syncWith(Theme.of(context).brightness);
             return RemoteGate(

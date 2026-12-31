@@ -17,6 +17,7 @@ class HavenStore {
 
   static const String _kPrivateDiary = 'haven.private_diary.v1';
   static const String _kMoments = 'haven.moments.v1';
+  static const String _kMoods = 'haven.moods.v1';
 
   /// 每个模块最多留多少条
   static const int _kMaxEntries = 200;
@@ -77,12 +78,41 @@ class HavenStore {
     );
   }
 
+  /// 读心情打卡（按时间倒序）
+  static Future<List<MoodEntry>> loadMoods() async {
+    final raw = await _readList(_kMoods);
+    final list = <MoodEntry>[];
+    for (final m in raw) {
+      try {
+        list.add(MoodEntry.fromJson(m));
+      } catch (e) {
+        debugPrint('[HavenStore] 跳过一条坏的心情数据: $e');
+      }
+    }
+    list.sort((a, b) => b.at.compareTo(a.at));
+    return list;
+  }
+
+  /// 写心情打卡
+  static Future<void> saveMoods(List<MoodEntry> entries) async {
+    final sorted = List<MoodEntry>.of(entries)
+      ..sort((a, b) => b.at.compareTo(a.at));
+    final bounded = sorted.length > _kMaxEntries
+        ? sorted.sublist(0, _kMaxEntries)
+        : sorted;
+    await _writeList(
+      _kMoods,
+      bounded.map((e) => e.toJson()).toList(growable: false),
+    );
+  }
+
   /// 清空本模块的所有本地数据
   static Future<void> clearLocal() async {
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.remove(_kPrivateDiary);
       await prefs.remove(_kMoments);
+      await prefs.remove(_kMoods);
     } catch (e) {
       debugPrint('[HavenStore] 清除失败: $e');
     }

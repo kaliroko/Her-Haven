@@ -47,176 +47,171 @@ class HavenColors {
   static void force(HavenMode m) => _mode = m;
 
   // ══════════════════════════════════════════════════════════════════
-  // 底 —— 网页 --bg-base: #0D0A10
+  // 底 —— 「奶油白」主题
+  //
+  // 亮色不再只是"跟随系统的备选"，而是整个 App 的主皮肤：
+  // 奶油白纸面 + 鼠尾草绿 + 燕麦金，干净、软糯、适合年轻女孩。
+  // 暗色保留为「夜间模式」：同一套语言的夜色版。
   // ══════════════════════════════════════════════════════════════════
 
-  /// 页面底色（柔雾紫黑 / 奶油粉白）
+  /// 页面底色
   static Color get bg =>
-      isDark ? const Color(0xFF1A1026) : const Color(0xFFFFF6FB);
+      isDark ? const Color(0xFF1C191D) : const Color(0xFFFBF8F4);
 
-  /// 比底色再深/再浅一档：底栏、输入区、弹窗背后
+  /// 比底色再深/再浅一档：卡片底、输入区、弹窗
   static Color get bgSoft =>
-      isDark ? const Color(0xFF231733) : const Color(0xFFFFFFFF);
+      isDark ? const Color(0xFF262126) : const Color(0xFFFFFFFF);
 
-  /// 顶部光晕（网页用背景图 + 渐变遮罩，这里用径向光晕近似）
+  /// 顶部光晕
   static Color get bgGlow =>
-      isDark ? const Color(0xFF3B2A52) : const Color(0xFFFFE9F4);
+      isDark ? const Color(0xFF2E2830) : const Color(0xFFF4ECE3);
 
   /// 遮罩（弹窗背后的压暗）
   static Color get scrim => isDark
-      ? const Color(0xFF1A1026).withValues(alpha: 0.82)
-      : const Color(0xFF2A2230).withValues(alpha: 0.32);
+      ? const Color(0xFF1C191D).withValues(alpha: 0.82)
+      : const Color(0xFF4A3A42).withValues(alpha: 0.22);
 
   // ══════════════════════════════════════════════════════════════════
-  // 玻璃 —— 网页 --glass-bg / --glass-border
+  // 玻璃
   // ══════════════════════════════════════════════════════════════════
 
   /// 玻璃卡底色（模糊由 GlassCard 加，这里只是颜色）
   static Color get glass => isDark
-      ? const Color(0xFF2B1E3E).withValues(alpha: 0.64)
-      : const Color(0xFFFFFFFF).withValues(alpha: 0.78);
+      ? const Color(0xFF262126).withValues(alpha: 0.95)
+      : const Color(0xFFFFFFFF).withValues(alpha: 0.86);
 
-  /// 更厚一点的玻璃：输入框、聊天区、次级面板
+  /// 更厚一点的一层：输入框、聊天区、次级面板
   static Color get glassSunken => isDark
       ? const Color(0xFF000000).withValues(alpha: 0.24)
-      : const Color(0xFF2A2230).withValues(alpha: 0.05);
+      : const Color(0xFFF4EEE7);
 
-  /// 玻璃描边 —— 网页 rgba(255,255,255,.08)
+  /// 玻璃描边
   static Color get glassBorder => isDark
       ? const Color(0xFFFFFFFF).withValues(alpha: 0.08)
-      : const Color(0xFF1C1620).withValues(alpha: 0.08);
+      : const Color(0xFFE8DFD6);
 
-  /// 细分隔线 —— 网页 --line: rgba(255,255,255,.06)
+  /// 细分隔线
   static Color get hairline => isDark
-      ? const Color(0xFFFFFFFF).withValues(alpha: 0.06)
-      : const Color(0xFF1C1620).withValues(alpha: 0.09);
+      ? const Color(0xFFFFFFFF).withValues(alpha: 0.07)
+      : const Color(0xFFEDE6DE);
 
-  /// 玻璃卡投影 —— 网页 0 20px 40px rgba(0,0,0,.6)
-  /// ★ 阴影从 40/20 收到 22/10、透明度也降了 ——
-  ///   滚动时大半径阴影每帧都要重新合成，是掉帧的隐形大户；
-  ///   收小之后卡片的层级反而更干净。
+  /// 玻璃卡投影
   static List<BoxShadow> glassShadow({double lift = 1}) => <BoxShadow>[
         BoxShadow(
           color: isDark
-              ? const Color(0xFF000000).withValues(alpha: 0.42)
-              : const Color(0xFF2A2230).withValues(alpha: 0.08),
-          blurRadius: 22 * lift,
-          offset: Offset(0, 10 * lift),
+              ? const Color(0xFF000000).withValues(alpha: 0.35)
+              : const Color(0xFF6B4E3D).withValues(alpha: 0.08),
+          blurRadius: 14 * lift,
+          offset: Offset(0, 5 * lift),
         ),
       ];
 
   /// 不开背景模糊时用的「厚玻璃」底色
-  ///
-  /// 模糊很贵：滚动列表里每张卡一层 BackdropFilter，等于每帧多几次
-  /// 离屏合成。关掉模糊之后底色要稍微实一点，字才不会和背景图打架。
   static Color get glassOpaque => isDark
-      ? const Color(0xFF2B1E3E).withValues(alpha: 0.86)
-      : const Color(0xFFFFFFFF).withValues(alpha: 0.92);
+      ? const Color(0xFF262126).withValues(alpha: 0.97)
+      : const Color(0xFFFFFFFF);
 
   // ══════════════════════════════════════════════════════════════════
-  // 玫瑰 —— 网页 --rose: #D17997
+  // 主强调色 —— 鼠尾草绿
   // ══════════════════════════════════════════════════════════════════
 
-  /// 主强调色 —— 糖果玫瑰（比原来的 #D17997 更亮更甜）
-  ///
-  /// 浅色模式下调深：玫瑰压在浅底上如果还用浅色，
-  /// 对比度只有 2.5:1，做正文强调是看不清的。
+  /// 主强调色
   static Color get rose =>
-      isDark ? const Color(0xFFFF8FB0) : const Color(0xFFD13A66);
+      isDark ? const Color(0xFF8FBFAE) : const Color(0xFF5E8C7B);
 
-  /// 按下 / hover 那一档 —— 网页 .btn.primary:hover #C06A86
+  /// 按下 / hover 那一档
   static Color get roseDeep =>
-      isDark ? const Color(0xFFF2739A) : const Color(0xFFB22E58);
+      isDark ? const Color(0xFF6FA391) : const Color(0xFF46705F);
 
-  /// 玫瑰的高亮底 —— 糖果色低透明度
+  /// 高亮底
   static Color get roseWash => isDark
-      ? const Color(0xFFFF8FB0).withValues(alpha: 0.16)
-      : const Color(0xFFD13A66).withValues(alpha: 0.10);
+      ? const Color(0xFF8FBFAE).withValues(alpha: 0.16)
+      : const Color(0xFF5E8C7B).withValues(alpha: 0.10);
 
-  /// 玫瑰描边（选中的 chip、危险按钮）
+  /// 描边（选中的 chip、危险按钮）
   static Color get roseEdge => isDark
-      ? const Color(0xFFFF8FB0).withValues(alpha: 0.45)
-      : const Color(0xFFD13A66).withValues(alpha: 0.45);
+      ? const Color(0xFF8FBFAE).withValues(alpha: 0.45)
+      : const Color(0xFF5E8C7B).withValues(alpha: 0.35);
 
-  /// 玫瑰上的字 —— 暗色下用深梅色（奶油粉底上白字只有 2.2:1），浅色下用白
+  /// 玫瑰上的字 —— 暗色下用深梅色，浅色下用白
   static Color get onRose =>
-      isDark ? const Color(0xFF3A1220) : const Color(0xFFFFFFFF);
+      isDark ? const Color(0xFF3A1A22) : const Color(0xFFFFFFFF);
 
   // ══════════════════════════════════════════════════════════════════
-  // 薰衣草 —— 网页 --lavender: #8E7BB5
+  // 第二强调色 —— 燕麦金
   // ══════════════════════════════════════════════════════════════════
 
-  /// 第二强调色：和玫瑰组成网页那种 135° 渐变
+  /// 第二强调色：和玫瑰组成 135° 渐变
   static Color get lavender =>
-      isDark ? const Color(0xFFB79BF2) : const Color(0xFF8563D6);
+      isDark ? const Color(0xFFC9B08A) : const Color(0xFFBFA277);
 
-  /// 玫瑰 → 薰衣草 的对角渐变（首页主视觉那条）
+  /// 鼠尾草 → 燕麦 的对角渐变
   static LinearGradient get tintGradient => LinearGradient(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
         colors: <Color>[
-          rose.withValues(alpha: 0.05),
-          lavender.withValues(alpha: 0.05),
+          rose.withValues(alpha: 0.04),
+          lavender.withValues(alpha: 0.03),
         ],
       );
 
   // ══════════════════════════════════════════════════════════════════
-  // 字 —— 网页 --ink #EAE5ED / --muted #8E8395
+  // 字
   // ══════════════════════════════════════════════════════════════════
 
   /// 主文字
   static Color get ink =>
-      isDark ? const Color(0xFFFBF6FF) : const Color(0xFF2B2133);
+      isDark ? const Color(0xFFF4F0EC) : const Color(0xFF3B3038);
 
-  /// 次级文字（网页 #C4BDCB）
+  /// 次级文字
   static Color get inkSoft =>
-      isDark ? const Color(0xFFDCCFEA) : const Color(0xFF52455E);
+      isDark ? const Color(0xFFCFC7C7) : const Color(0xFF655862);
 
-  /// 弱化文字（网页 --muted #8E8395）
+  /// 弱化文字
   static Color get inkFaint =>
-      isDark ? const Color(0xFFA99AC0) : const Color(0xFF7E708F);
+      isDark ? const Color(0xFF9B9296) : const Color(0xFF94868E);
 
-  /// 页脚那种几乎看不见的字（网页 #49414E）
+  /// 页脚那种很轻的字（浅色下仍保证可读）
   static Color get inkGhost =>
-      isDark ? const Color(0xFF8878A0) : const Color(0xFFA696B5);
+      isDark ? const Color(0xFF80787C) : const Color(0xFFB4A7AE);
 
-  /// 纯白强调（网页里标题大量用 #fff）
+  /// 强调文字
   static Color get inkStrong => isDark
       ? const Color(0xFFFFFFFF)
-      : const Color(0xFF1C1620);
+      : const Color(0xFF3B3038);
 
   // ══════════════════════════════════════════════════════════════════
-  // 聊天 —— 网页 .msg.her / .msg.me
+  // 聊天
   // ══════════════════════════════════════════════════════════════════
 
-  /// 对方气泡：rgba(255,255,255,.08)
+  /// 对方气泡：浅色下奶油灰，暗色下白 8%
   static Color get bubbleOther => isDark
       ? const Color(0xFFFFFFFF).withValues(alpha: 0.08)
-      : const Color(0xFF1C1620).withValues(alpha: 0.06);
+      : const Color(0xFFF2EBE4);
 
-  /// 自己气泡：rose-light + 玫瑰描边
+  /// 自己气泡：玫瑰高亮底
   static Color get bubbleMine => roseWash;
 
-  /// 聊天输入区底：rgba(0,0,0,.4)
+  /// 聊天输入区底
   static Color get chatInput => isDark
       ? const Color(0xFF000000).withValues(alpha: 0.40)
-      : const Color(0xFFFFFFFF).withValues(alpha: 0.72);
+      : const Color(0xFFFFFFFF).withValues(alpha: 0.92);
 
   // ══════════════════════════════════════════════════════════════════
   // 形状与间距 —— 网页 --radius: 12px
   // ══════════════════════════════════════════════════════════════════
 
   /// 卡片 —— 大圆角，现代柔和
-  static const double radiusCard = 22;
+  static const double radiusCard = 18;
 
   /// 次级面板 / 图片 / 输入框
-  static const double radiusSm = 16;
+  static const double radiusSm = 12;
 
   /// 输入框
-  static const double radiusField = 14;
+  static const double radiusField = 12;
 
   /// 按钮 / chip
-  static const double radiusChip = 12;
+  static const double radiusChip = 10;
 
   /// 胶囊（头像、浮动提示）
   static const double radiusPill = 999;
@@ -244,8 +239,8 @@ class HavenColors {
       ? const Color(0xFF1A1026).withValues(alpha: 0.38)
       : const Color(0xFFFFFFFF).withValues(alpha: 0.66);
 
-  /// 玫瑰光晕 —— 首页 hero、呼吸圆、FAB 的投影都用它
-  static Color get roseGlow => rose.withValues(alpha: isDark ? 0.35 : 0.22);
+  /// 玫瑰投影色（极淡，不再发光）
+  static Color get roseGlow => rose.withValues(alpha: isDark ? 0.25 : 0.14);
 
   // ══════════════════════════════════════════════════════════════════
   // 字体族
@@ -259,8 +254,8 @@ class HavenColors {
   //   Android 上没有，Flutter 会优雅回退到系统默认中文字体。
   // ══════════════════════════════════════════════════════════════════
 
-  /// 标题显示体 —— 站酷快乐体：圆润、俏皮、有手写感
-  static const String serif = 'ZCOOLKuaiLe';
+  /// 标题显示体 —— 思源宋体子集：轻、雅、有杂志感
+  static const String serif = 'NotoSerifSC';
 
   /// 数字等宽衬线（计时 / 统计数字）—— 思源宋体子集
   static const String num = 'NotoSerifSC';
@@ -277,7 +272,8 @@ class HavenColors {
         fontFamily: serif,
         fontSize: 26,
         height: 1.2,
-        letterSpacing: 1.5,
+        fontWeight: FontWeight.w300,
+        letterSpacing: 2,
         color: inkStrong,
       );
 
@@ -295,7 +291,8 @@ class HavenColors {
         fontFamily: serif,
         fontSize: 21,
         height: 1.35,
-        letterSpacing: 0.5,
+        fontWeight: FontWeight.w300,
+        letterSpacing: 1,
         color: inkStrong,
       );
 
@@ -313,7 +310,8 @@ class HavenColors {
         fontFamily: serif,
         fontSize: 26,
         height: 1.35,
-        letterSpacing: 1.2,
+        fontWeight: FontWeight.w300,
+        letterSpacing: 1.6,
         color: inkStrong,
       );
 

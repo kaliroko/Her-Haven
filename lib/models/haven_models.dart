@@ -204,3 +204,73 @@ int _asInt(Object? v) {
   if (v is num) return v.toInt();
   return int.tryParse(v?.toString() ?? '') ?? 0;
 }
+
+
+// ══════════════════════════════════════════════════════════════════
+// 小情绪 · 心情手帐（面向年轻女孩的每日心情打卡）
+// ══════════════════════════════════════════════════════════════════
+
+/// 心情贴纸：emoji + 一句小标签
+const List<Map<String, String>> kHavenMoodStickers = <Map<String, String>>[
+  <String, String>{'emoji': '☀️', 'label': '元气满满'},
+  <String, String>{'emoji': '🌷', 'label': '小开心'},
+  <String, String>{'emoji': '🫧', 'label': '平静'},
+  <String, String>{'emoji': '🌸', 'label': '有点心动'},
+  <String, String>{'emoji': '🌙', 'label': '有点累'},
+  <String, String>{'emoji': '🌧️', 'label': '小低落'},
+  <String, String>{'emoji': '⚡', 'label': '小烦躁'},
+];
+
+/// 一些给自己的一句话小纸条（随机展示，不落库）
+const List<String> kHavenMoodQuotes = <String>[
+  '今天也辛苦啦，抱抱自己。',
+  '不用每件事都做到满分，你已经很好。',
+  '慢慢来，花会开的。',
+  '允许自己休息，也是在努力。',
+  '你的感受很重要，值得被听见。',
+  '难过的时候，哭一场也没关系。',
+  '今天的小进步，也值得被记录。',
+];
+
+/// 一条心情打卡记录
+class MoodEntry {
+  const MoodEntry({
+    required this.id,
+    required this.at,
+    required this.emoji,
+    required this.label,
+    this.note = '',
+    this.energy = 3,
+  });
+
+  final String id;
+  final DateTime at;
+
+  /// 心情贴纸的 emoji 与标签
+  final String emoji;
+  final String label;
+
+  /// 今日一句话（可空）
+  final String note;
+
+  /// 能量值 1~5
+  final int energy;
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        'id': id,
+        'at': at.toIso8601String(),
+        'emoji': emoji,
+        'label': label,
+        'note': note,
+        'energy': energy,
+      };
+
+  factory MoodEntry.fromJson(Map<String, dynamic> m) => MoodEntry(
+        id: (m['id'] ?? '').toString(),
+        at: DateTime.tryParse((m['at'] ?? '').toString()) ?? DateTime.now(),
+        emoji: (m['emoji'] ?? '🌷').toString(),
+        label: (m['label'] ?? '').toString(),
+        note: (m['note'] ?? '').toString(),
+        energy: _asInt(m['energy']).clamp(1, 5),
+      );
+}
