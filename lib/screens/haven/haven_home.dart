@@ -275,7 +275,7 @@ class _HavenHomeViewState extends State<HavenHomeView> {
                     onPressed: () => widget.onGo(1),
                   ),
                   HavenButton(
-                    label: '同城心动',
+                    label: '随机匹配',
                     type: HavenButtonType.ghost,
                     height: 40,
                     onPressed: () => widget.onGo(4),
@@ -317,7 +317,7 @@ class _HavenHomeViewState extends State<HavenHomeView> {
               const SizedBox(width: HavenSpace.sm),
               Expanded(
                 child: Text(
-                  '同城心动',
+                  '随机匹配',
                   style: TextStyle(
                     fontFamily: HavenColors.serif,
                     fontSize: 17,
@@ -330,7 +330,7 @@ class _HavenHomeViewState extends State<HavenHomeView> {
             ],
           ),
           const SizedBox(height: HavenSpace.xs),
-          Text('看看附近认真认识的人，也许就在隔壁', style: HavenColors.small),
+          Text('全国范围随机匹配，遇见有趣的人', style: HavenColors.small),
           const SizedBox(height: HavenSpace.md),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -396,16 +396,16 @@ class _HavenHomeViewState extends State<HavenHomeView> {
       ),
       HavenMiniCard(
         index: '03',
-        title: '同城心动',
-        subtitle: '附近认真认识的人',
-        icon: Icons.people_alt_rounded,
+        title: '随机匹配',
+        subtitle: '全国认识新的人',
+        icon: Icons.shuffle_rounded,
         onTap: () => widget.onGo(4),
       ),
       HavenMiniCard(
         index: '04',
-        title: '影像时刻',
-        subtitle: '上下滑动的私藏',
-        icon: Icons.play_circle_fill_rounded,
+        title: '像素猫',
+        subtitle: '云养一只三花猫',
+        icon: Icons.pets_rounded,
         onTap: () => widget.onGo(3),
       ),
     ];

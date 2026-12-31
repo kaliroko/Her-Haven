@@ -1463,7 +1463,7 @@ class MoeAvatar extends StatelessWidget {
       height: size,
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: const Color(0xFF111111),
+        color: HavenColors.glassSunken,
         shape: circular ? BoxShape.circle : BoxShape.rectangle,
         borderRadius: circular ? null : BorderRadius.circular(radius),
         border: Border.all(color: HavenColors.glassBorder),

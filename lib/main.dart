@@ -206,7 +206,7 @@ class _BiliGlassAppState extends State<BiliGlassApp> {
           theme: AppTheme.lightTheme,
           darkTheme: AppTheme.darkTheme,
           // ★ 默认「奶油白」皮肤；想切回夜色版把这里改成 ThemeMode.dark
-          themeMode: ThemeMode.light,
+          themeMode: ThemeMode.system,
           builder: (context, child) {
             DiaryPalette.syncWith(Theme.of(context).brightness);
             return RemoteGate(

@@ -19,20 +19,20 @@ import 'package:flutter/services.dart';
 import '../../theme/haven.dart';
 import '../../widgets/haven_widgets.dart';
 import '../../widgets/spring_tap.dart';
-import '../swipe_video_screen.dart';
+import 'haven_cat.dart';
 import 'haven_diary.dart';
 import 'haven_home.dart';
 import 'haven_mood.dart';
 import 'haven_sync.dart';
 
-/// 标签顺序 —— 6 个模块 + 原有的「影音」视频流
-/// （呼吸放松已按需求移除，腾出一个标签位，导航更轻松）
+/// 标签顺序 —— 首页 / 私语 / 小情绪 / 猫猫 / 同城
+/// （影音已换成「养像素猫」，呼吸放松也已移除）
 const List<String> kHavenTabs = <String>[
   '首页',
   '私语',
   '小情绪',
-  '影音',
-  '同城',
+  '猫猫',
+  '匹配',
 ];
 
 /// 底部悬浮dock 的图标（顺序与 kHavenTabs 对应）
@@ -40,12 +40,9 @@ const List<IconData> kHavenTabIcons = <IconData>[
   Icons.favorite_rounded,
   Icons.edit_rounded,
   Icons.sentiment_satisfied_alt_rounded,
-  Icons.play_circle_fill_rounded,
+  Icons.pets_rounded,
   Icons.people_alt_rounded,
 ];
-
-/// 视频页不参与「滚动折头」——它本身是整页手势区，折叠会打架
-const int _kVideoTab = 3;
 
 /// 同频页换一张自己的背景（kali.jpg）
 const int _kSyncTab = 4;
@@ -63,9 +60,6 @@ class _HavenShellState extends State<HavenShell>
       TabController(length: kHavenTabs.length, vsync: this);
 
   int _index = 0;
-
-  /// 进全屏视频之前停在哪一页 —— 退出全屏时回到这里
-  int _indexBeforeVideo = 0;
 
   /// 是否已经进过同频 —— 第一次进入才去解码 kali.jpg
   bool _syncVisited = false;
@@ -101,20 +95,12 @@ class _HavenShellState extends State<HavenShell>
     if (_index == _tab.index) return;
     final next = _tab.index;
 
-    if (next == _kVideoTab && _index != _kVideoTab) {
-      _indexBeforeVideo = _index;
-    }
     if (next == _kSyncTab) _syncVisited = true;
 
     setState(() => _index = next);
     _collapse.value = 0;
 
-    // 视频页进沉浸式全屏；其余页面回到边到边
-    if (next == _kVideoTab) {
-      SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
-    } else {
-      _restoreSystemUi();
-    }
+    _restoreSystemUi();
   }
 
   void _restoreSystemUi() {
@@ -129,10 +115,6 @@ class _HavenShellState extends State<HavenShell>
     ));
   }
 
-  void _exitVideo() {
-    _goTo(_indexBeforeVideo);
-  }
-
   void _goTo(int i) {
     if (i < 0 || i >= kHavenTabs.length) return;
     _tab.animateTo(
@@ -145,7 +127,6 @@ class _HavenShellState extends State<HavenShell>
   /// 只处理竖向滚动；横向（标签栏自己的滚动）忽略。
   bool _onScroll(ScrollNotification n) {
     if (n.metrics.axis != Axis.vertical) return false;
-    if (_index == _kVideoTab) return false;
 
     // 量化到 1/24 档：折叠视觉上仍然连续，但头部不会每帧都重建
     final raw = (n.metrics.pixels / 72).clamp(0.0, 1.0);
@@ -158,100 +139,52 @@ class _HavenShellState extends State<HavenShell>
   @override
   Widget build(BuildContext context) {
     final top = MediaQuery.paddingOf(context).top;
-    final isVideo = _index == _kVideoTab;
     final isSync = _index == _kSyncTab;
 
-    return PopScope<Object?>(
-      canPop: !isVideo,
-      onPopInvokedWithResult: (didPop, result) {
-        if (!didPop && isVideo) _exitVideo();
-      },
-      child: HavenBackground(
-        child: Stack(
-          fit: StackFit.expand,
-          children: <Widget>[
-            _buildSyncBackdrop(isSync, _syncVisited),
-            Scaffold(
-        backgroundColor: isVideo ? Colors.black : Colors.transparent,
-        // 网页 .shell 是 max-width: 960 + 左右 20 的 padding，
-        // 平板/折叠屏上别把玻璃卡拉成一条 —— 这里限制到 920；
-        // 视频页则放开到全宽，配 immersive 才是真全屏。
-        body: Center(
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              maxWidth: isVideo ? double.infinity : 920.0,
-            ),
-            child: Column(
-              children: <Widget>[
-                // ★ 视频页把头部「折」成 0 高，而不是从 children 里删掉 ——
-                //   删掉会让下面的 Expanded 换位置，七个页面的状态就全丢了。
-                ClipRect(
-                  child: Align(
-                    alignment: Alignment.topCenter,
-                    heightFactor: isVideo ? 0.0 : 1.0,
-                    child: ValueListenableBuilder<double>(
-                      valueListenable: _collapse,
-                      builder: (context, t, _) => _buildHeader(top, t),
-                    ),
-                  ),
-                ),
-                Expanded(
-                  child: Stack(
-                    children: <Widget>[
-                      Positioned.fill(
-                        child: NotificationListener<ScrollNotification>(
-                          onNotification: _onScroll,
-                          child: _FadeThroughBody(
-                            index: _index,
-                            children: <Widget>[
-                              HavenHomeView(onGo: _goTo),
-                              const HavenDiaryView(),
-                              const HavenMoodView(),
-                              // ★ active 控制视频的播放 / 暂停：切走就停，别在后台烧电
-                              SwipeVideoScreen(active: isVideo),
-                              const HavenSyncView(),
-                            ],
-                          ),
+    return HavenBackground(
+      child: Stack(
+        fit: StackFit.expand,
+        children: <Widget>[
+          _buildSyncBackdrop(isSync, _syncVisited),
+          Scaffold(
+            backgroundColor: Colors.transparent,
+            body: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 920.0),
+                child: Column(
+                  children: <Widget>[
+                    ClipRect(
+                      child: Align(
+                        alignment: Alignment.topCenter,
+                        heightFactor: 1.0,
+                        child: ValueListenableBuilder<double>(
+                          valueListenable: _collapse,
+                          builder: (context, t, _) => _buildHeader(top, t),
                         ),
                       ),
-                      if (isVideo)
-                        Positioned(
-                          top: top + 10,
-                          left: 14,
-                          child: SpringTap(
-                            onTap: _exitVideo,
-                            pressedScale: 0.9,
-                            child: Container(
-                              width: 40,
-                              height: 40,
-                              alignment: Alignment.center,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: Colors.black.withValues(alpha: 0.45),
-                                border: Border.all(
-                                  color: Colors.white.withValues(alpha: 0.18),
-                                ),
-                              ),
-                              child: const Icon(
-                                Icons.close,
-                                size: 18,
-                                color: Colors.white,
-                              ),
-                            ),
-                          ),
+                    ),
+                    Expanded(
+                      child: NotificationListener<ScrollNotification>(
+                        onNotification: _onScroll,
+                        child: _FadeThroughBody(
+                          index: _index,
+                          children: <Widget>[
+                            HavenHomeView(onGo: _goTo),
+                            const HavenDiaryView(),
+                            const HavenMoodView(),
+                            const HavenCatView(),
+                            const HavenSyncView(),
+                          ],
                         ),
-                    ],
-                  ),
+                      ),
+                    ),
+                    _buildDock(),
+                  ],
                 ),
-                // 底部悬浮 dock —— 我的审美：糖果色药丸 + 弹簧指示块
-                if (!isVideo) _buildDock(),
-              ],
+              ),
             ),
           ),
-        ),
-        ),
-          ],
-        ),
+        ],
       ),
     );
   }

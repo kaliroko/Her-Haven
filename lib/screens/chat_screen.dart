@@ -16,32 +16,30 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../managers/analytics_manager.dart';
-import '../theme/diary_palette.dart';
 import '../theme/springs.dart';
 import '../utils/spring_scroll.dart';
 
 // ── 聊天室配色：和「碎碎念」共用同一套 墨 · 朱 · 纸 ──────────────
-// 思路：自己说的话写在米色纸上，别人说的话落在暖墨上，
-//       强调色统一是印章的朱砂红 —— 两个页面看起来才像同一个 App。
+// 聊天室固定用一套深色「墨绿」皮肤：不论系统深浅，白字都能看清。
 
-/// 自己的气泡 —— 米色纸，正文对纸 7.8:1
-Color get _kMyBubble => DiaryPalette.paper;
-/// 别人的气泡 —— 暖墨，正文对底 13:1
-Color get _kOtherBubble => DiaryPalette.chatBubbleOther;
+const Color _kChatBg = Color(0xFF16141A);
+const Color _kChatGlow = Color(0xFF232028);
+const Color _kBarBg = Color(0xFF232028);
+const Color _kInputBg = Color(0xFF1E1B22);
 
-Color get _kMyText => DiaryPalette.onPaper;
-Color get _kOtherText => DiaryPalette.onInk;
-Color get _kTimeMine => DiaryPalette.onPaperFaint;
-Color get _kTimeOther => DiaryPalette.chatTimeOther;
+const Color _kMyBubble = Color(0xFF33574A);
+const Color _kOtherBubble = Color(0xFF2A2730);
 
-Color get _kChatBg => DiaryPalette.ink;
-Color get _kBarBg => DiaryPalette.inkSoft;
-Color get _kInputBg => DiaryPalette.chatInputBg;
-Color get _kSendBtn => DiaryPalette.vermilion;
-Color get _kOnline => DiaryPalette.chatOnline;
+const Color _kMyText = Color(0xFFF6F5F3);
+const Color _kOtherText = Color(0xFFF2F0EE);
+const Color _kTimeMine = Color(0x99F6F5F3);
+const Color _kTimeOther = Color(0x99F2F0EE);
 
-/// 朱砂提亮版 —— 暗底上的文字与图标用它（朱砂原色在暗底只有 3.6:1，小字读不清）
-Color get _kAccent => DiaryPalette.chatAccent;
+const Color _kSendBtn = Color(0xFF5E8C7B);
+const Color _kOnline = Color(0xFF6FCF97);
+const Color _kEdge = Color(0x33FFFFFF);
+const Color _kAccent = Color(0xFF86C0AC);
+const Color _kAccentDeep = Color(0xFF5E8C7B);
 
 
 class ChatScreen extends StatefulWidget {
@@ -1693,7 +1691,7 @@ class _ChatBackground extends StatelessWidget {
         gradient: RadialGradient(
           center: Alignment(0, -1.05),
           radius: 1.15,
-          colors: <Color>[DiaryPalette.inkGlow, _kChatBg],
+          colors: <Color>[_kChatGlow, _kChatBg],
         ),
       ),
     );
@@ -2229,7 +2227,7 @@ class _Bubble extends StatelessWidget {
         borderRadius: _radiusFor(isMine),
         border: Border.all(
           color: isMine
-              ? DiaryPalette.paperEdge.withValues(alpha: 0.55)
+              ? _kEdge
               : Colors.white.withValues(alpha: 0.08),
           width: 0.8,
         ),
@@ -2276,7 +2274,7 @@ class _Bubble extends StatelessWidget {
         borderRadius: BorderRadius.circular(14),
         border: Border(
           left: BorderSide(
-            color: isMine ? DiaryPalette.vermilionDeep : _kAccent,
+            color: isMine ? _kAccentDeep : _kAccent,
             width: 3,
           ),
         ),
@@ -2299,7 +2297,7 @@ class _Bubble extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              color: isMine ? DiaryPalette.onPaperSoft : DiaryPalette.onInk,
+              color: isMine ? _kMyText : _kOtherText,
               fontSize: 12,
             ),
           ),
@@ -2440,7 +2438,7 @@ class _Bubble extends StatelessWidget {
               Text(
                 '点击下载',
                 style: TextStyle(
-                  color: isMine ? DiaryPalette.onPaperSoft : DiaryPalette.onInkSoft,
+                  color: isMine ? _kMyText : _kTimeOther,
                   fontSize: 11,
                 ),
               ),
