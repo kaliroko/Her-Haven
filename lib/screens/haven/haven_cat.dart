@@ -56,6 +56,8 @@ class _CatState {
   int fish = 12;
   int points = 0;              // 铲屎得到的积分
   Set<String> owned = <String>{}; // 商城已购买
+  String name = '小满';          // 猫猫的名字（可改）
+  String lastSign = '';         // 上次签到的日期 yyyy-m-d
   DateTime last = DateTime.now();
 
   bool get isSleepy => mood < 25 || hunger < 12;
@@ -82,6 +84,8 @@ class _CatState {
         'fish': fish,
         'points': points,
         'owned': owned.toList(),
+        'name': name,
+        'lastSign': lastSign,
         'last': last.toIso8601String(),
       };
 
@@ -94,6 +98,10 @@ class _CatState {
     s.exp = (m['exp'] as num?)?.toInt() ?? 0;
     s.fish = (m['fish'] as num?)?.toInt() ?? 12;
     s.points = (m['points'] as num?)?.toInt() ?? 0;
+    s.name = (m['name'] ?? '小满').toString().trim().isEmpty
+        ? '小满'
+        : (m['name'] ?? '小满').toString();
+    s.lastSign = (m['lastSign'] ?? '').toString();
     final ow = m['owned'];
     if (ow is List) {
       s.owned = ow.map((e) => e.toString()).toSet();
@@ -117,6 +125,9 @@ class _CatState {
     last = DateTime.now();
   }
 }
+
+/// 房间的世界宽度（列）。屏幕只显示 36 列，可以左右滑动看完整房间。
+const int _kWorldCols = 90;
 
 /// 商城物品
 class _ShopItem {
@@ -157,6 +168,23 @@ class _HavenCatViewState extends State<HavenCatView>
 
   /// 正在用手指拖猫（松手后就停在原地，不再弹回）
   bool _dragging = false;
+
+  /// 这一次的手势是不是从猫身上开始的（点空白处=拖动房间）
+  bool _dragCat = false;
+
+  /// 房间横向滚动位置（屏幕像素）
+  double _cameraX = 0;
+
+  /// 左上角数值面板是否展开（点标题可折叠 / 展开）
+  bool _statsOpen = true;
+
+  /// 猫头顶的心情气泡文案（空串 = 不显示）
+  String _bubble = '';
+  Timer? _bubbleTimer;
+
+  /// 待机时随机换一种坐姿（idle / sit / idle2）
+  int _idleVariant = 0;
+  Timer? _idleTimer;
 
   /// 地板上还没铲的猫屎（0~1 归一化位置）
   final List<Offset> _poops = <Offset>[];
@@ -236,19 +264,123 @@ class _HavenCatViewState extends State<HavenCatView>
     super.initState();
     _load();
     _loadSprite();
-    _blinkTimer = Timer.periodic(const Duration(milliseconds: 3500), (_) {
-      if (!mounted || _sleeping) return;
-      setState(() => _eyesClosed = true);
-      Future<void>.delayed(const Duration(milliseconds: 140), () {
-        if (mounted) setState(() => _eyesClosed = false);
-      });
-    });
+    _scheduleBlink();
     _roamTimer = Timer.periodic(const Duration(seconds: 4), (_) => _wander());
     _stretchTimer = Timer.periodic(const Duration(seconds: 11), (_) {
       if (!mounted || _sleeping || _roaming) return;
       _stretch.forward(from: 0);
     });
     _poopTimer = Timer.periodic(const Duration(seconds: 12), (_) => _maybePoop());
+    _bubbleTimer =
+        Timer.periodic(const Duration(seconds: 9), (_) => _updateBubble());
+    _idleTimer =
+        Timer.periodic(const Duration(seconds: 11), (_) => _nextIdleVariant());
+  }
+
+  /// 随机眨眼：2.4~6.2 秒一次，偶尔连眨两下，更自然
+  void _scheduleBlink() {
+    final int ms = 2400 + _rnd.nextInt(3800);
+    _blinkTimer = Timer(Duration(milliseconds: ms), () async {
+      if (!mounted) return;
+      if (!_sleeping) {
+        setState(() => _eyesClosed = true);
+        await Future<void>.delayed(const Duration(milliseconds: 130));
+        if (mounted) setState(() => _eyesClosed = false);
+        // 偶尔再眨一下
+        if (mounted && !_sleeping && _rnd.nextInt(5) == 0) {
+          await Future<void>.delayed(const Duration(milliseconds: 160));
+          if (mounted && !_sleeping) {
+            setState(() => _eyesClosed = true);
+            await Future<void>.delayed(const Duration(milliseconds: 110));
+            if (mounted) setState(() => _eyesClosed = false);
+          }
+        }
+      }
+      if (mounted) _scheduleBlink();
+    });
+  }
+
+  /// 待机时偶尔换一下坐姿，别一直僵在一个姿势
+  void _nextIdleVariant() {
+    if (!mounted || _sleeping || _roaming) return;
+    setState(() => _idleVariant = _rnd.nextInt(3));
+  }
+
+  /// 猫头顶的心情气泡（每 9 秒换一句，显示 2.6 秒后消失）
+  void _updateBubble() {
+    if (!mounted || _sleeping) return;
+    String text;
+    if (_cat.hunger < 30) {
+      text = '有点饿了…';
+    } else if (_cat.mood < 30) {
+      text = '摸摸我嘛';
+    } else if (_cat.fur > 60) {
+      text = '地板上好多毛…';
+    } else {
+      const List<String> pool = <String>[
+        '喵～', '今天也很喜欢你', '要一起玩吗', '呼噜呼噜',
+        '尾巴好开心', '在等你回来', '再摸一下嘛',
+      ];
+      text = pool[_rnd.nextInt(pool.length)];
+    }
+    setState(() => _bubble = text);
+    Future<void>.delayed(const Duration(milliseconds: 2600), () {
+      if (mounted && _bubble == text) setState(() => _bubble = '');
+    });
+  }
+
+  /// 每日签到：每天一次，+5 积分 +1 小鱼干 +5 经验
+  Future<void> _signIn() async {
+    final DateTime n = DateTime.now();
+    final String today = '${n.year}-${n.month}-${n.day}';
+    if (_cat.lastSign == today) {
+      showHavenToast(context, '今天已经签过啦，明天再来');
+      return;
+    }
+    setState(() {
+      _cat.lastSign = today;
+      _cat.points += 5;
+      _cat.fish += 1;
+      _cat.exp += 5;
+    });
+    _heart.forward(from: 0);
+    await _save();
+    if (!mounted) return;
+    showHavenToast(context, '签到成功：积分 +5，小鱼干 +1');
+  }
+
+  /// 给猫猫改名字
+  Future<void> _rename() async {
+    final TextEditingController ctrl =
+        TextEditingController(text: _cat.name);
+    final String? newName = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('给猫猫起个名字'),
+        content: TextField(
+          controller: ctrl,
+          maxLength: 8,
+          autofocus: true,
+        ),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('取消'),
+          ),
+          FilledButton(
+            onPressed: () =>
+                Navigator.of(ctx).pop(ctrl.text.trim().isEmpty ? null : ctrl.text.trim()),
+            child: const Text('确定'),
+          ),
+        ],
+      ),
+    );
+    ctrl.dispose();
+    if (newName != null && newName.isNotEmpty && mounted) {
+      setState(() => _cat.name = newName);
+      await _save();
+      if (mounted) showHavenToast(context, '以后就叫你 $newName 啦');
+    }
   }
 
   /// 猫随机拉屎（最多 3 堆）
@@ -270,6 +402,8 @@ class _HavenCatViewState extends State<HavenCatView>
     _roamTimer?.cancel();
     _stretchTimer?.cancel();
     _poopTimer?.cancel();
+    _bubbleTimer?.cancel();
+    _idleTimer?.cancel();
     _ambient.dispose();
     _heart.dispose();
     _stretch.dispose();
@@ -324,7 +458,10 @@ class _HavenCatViewState extends State<HavenCatView>
     if (_dragging) return _sprites['play'] ?? _sprites['idle'];
     if (_cat.mood > 78) return _sprites['happy'] ?? _sprites['idle'];
     if (_cat.hunger < 30) return _sprites['look'] ?? _sprites['idle'];
-    return _sprites['idle'];
+    // 待机姿：在 idle / sit / idle2 之间随机
+    const List<String> idlePool = <String>['idle', 'sit', 'idle2'];
+    return _sprites[idlePool[_idleVariant % idlePool.length]] ??
+        _sprites['idle'];
   }
 
   Future<void> _load() async {
@@ -375,13 +512,14 @@ class _HavenCatViewState extends State<HavenCatView>
   }
 
   void _goToRandomSpot() {
-    // 房间地板范围：x 0.10~0.88，y 0.62~0.90（y 越小越靠后）
-    final nx = 0.10 + _rnd.nextDouble() * 0.78;
+    // 整个大房间的地板范围：x 0.04~0.96，y 0.62~0.90
+    final nx = 0.04 + _rnd.nextDouble() * 0.92;
     final ny = 0.62 + _rnd.nextDouble() * 0.28;
     final target = Offset(nx, ny);
     final dist = (target - _catPos).distance;
-    // 距离越远，走得越久（同时保证步频稳定）
-    _roam.duration = Duration(milliseconds: (700 + dist * 2600).round());
+    // 距离越远，走得越久（世界宽了很多，按比例放长）
+    _roam.duration =
+        Duration(milliseconds: (700 + dist * 2600 * _kWorldCols / 36).round());
     setState(() {
       _catFrom = _catPos;
       _catTo = target;
@@ -397,8 +535,24 @@ class _HavenCatViewState extends State<HavenCatView>
         _roaming = false;
         _cat.fur = (_cat.fur + 1.5).clamp(0, 100);
       });
+      _ensureCatVisible();
       _save();
     });
+  }
+
+  /// 猫走出视野时，把镜头横向挪到能看见它
+  void _ensureCatVisible() {
+    final double u = _sceneSize.width / 36;
+    final double worldW = _kWorldCols * u;
+    final double maxCam = math.max(0.0, worldW - _sceneSize.width);
+    if (maxCam <= 0) return;
+    final double sx = _catPos.dx * worldW - _cameraX;
+    if (sx < _sceneSize.width * 0.18 || sx > _sceneSize.width * 0.82) {
+      setState(() {
+        _cameraX =
+            (_catPos.dx * worldW - _sceneSize.width * 0.5).clamp(0.0, maxCam);
+      });
+    }
   }
 
   Future<void> _feed() async {
@@ -636,27 +790,51 @@ class _HavenCatViewState extends State<HavenCatView>
               return GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 onTap: _heartPop,
-                onPanStart: (_) {
-                  setState(() => _dragging = true);
-                  if (_sleeping) _wakeByTouch();
-                  if (_roaming) {
-                    _roam.stop();
-                    _catPos = _catTo;
-                    _roaming = false;
+                onPanStart: (d) {
+                  final Size sz = _sceneSize;
+                  final double u = sz.width / 36;
+                  final double worldW = _kWorldCols * u;
+                  final int rows = math.max(20, (sz.height / u).ceil());
+                  final double sw = 10 * u;
+                  final double sh = sw * 1.27;
+                  final double cxS = _catPos.dx * worldW - _cameraX;
+                  final double cyS = _catPos.dy * rows * u;
+                  final Rect catRect = Rect.fromLTWH(
+                      cxS - sw / 2, cyS - sh, sw, sh).inflate(u * 1.5);
+                  // 手指按在猫身上 → 拖猫；否则 → 拖房间（横向滚动）
+                  _dragCat = catRect.contains(d.localPosition);
+                  if (_dragCat) {
+                    setState(() => _dragging = true);
+                    if (_sleeping) _wakeByTouch();
+                    if (_roaming) {
+                      _roam.stop();
+                      _catPos = _catTo;
+                      _roaming = false;
+                    }
                   }
                 },
                 onPanUpdate: (d) {
+                  final Size sz = _sceneSize;
+                  final double worldW = _kWorldCols * (sz.width / 36);
+                  final double maxCam = math.max(0.0, worldW - sz.width);
                   setState(() {
-                    // 手指拖到哪，猫就固定在哪
-                    _catPos = Offset(
-                      (_catPos.dx + d.delta.dx / _sceneSize.width)
-                          .clamp(0.04, 0.96),
-                      (_catPos.dy + d.delta.dy / _sceneSize.height)
-                          .clamp(0.50, 0.95),
-                    );
+                    if (_dragCat) {
+                      // 手指拖到哪，猫就固定在哪
+                      _catPos = Offset(
+                        (_catPos.dx + d.delta.dx / worldW).clamp(0.02, 0.98),
+                        (_catPos.dy + d.delta.dy / sz.height)
+                            .clamp(0.50, 0.95),
+                      );
+                    } else {
+                      // 左右滑动房间
+                      _cameraX = (_cameraX - d.delta.dx).clamp(0.0, maxCam);
+                    }
                   });
                 },
-                onPanEnd: (_) => setState(() => _dragging = false),
+                onPanEnd: (_) => setState(() {
+                  _dragging = false;
+                  _dragCat = false;
+                }),
                 child: AnimatedBuilder(
                   animation: Listenable.merge(<Listenable>[
                     _breath,
@@ -703,6 +881,9 @@ class _HavenCatViewState extends State<HavenCatView>
                           reactT: _reactCtrl.value,
                           poops: _poops,
                           owned: _cat.owned,
+                          bubble: _bubble,
+                          cameraX: _cameraX,
+                          dragging: _dragging,
                         ),
                       ),
                     );
@@ -798,22 +979,60 @@ class _HavenCatViewState extends State<HavenCatView>
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            Text('小满 · Lv.${_cat.level}',
-                style: HavenColors.small.copyWith(fontSize: 11)),
-            const SizedBox(height: 4),
-            _bar('饱食', _cat.hunger),
-            const SizedBox(height: 3),
-            _bar('心情', _cat.mood),
-            const SizedBox(height: 3),
-            _bar('整洁', _cat.clean),
-            const SizedBox(height: 3),
-            _bar('掉毛', _cat.fur),
-            if (_cat.messy)
-              Padding(
-                padding: const EdgeInsets.only(top: 3),
-                child: Text('毛有点多了，扫一扫吧',
-                    style: HavenColors.small.copyWith(fontSize: 10)),
-              ),
+            Row(
+              children: <Widget>[
+                Expanded(
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: _rename,
+                    child: Text(
+                      '${_cat.name} · Lv.${_cat.level}',
+                      style: HavenColors.small.copyWith(fontSize: 11),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ),
+                GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => setState(() => _statsOpen = !_statsOpen),
+                  child: Icon(
+                    _statsOpen
+                        ? Icons.keyboard_arrow_up_rounded
+                        : Icons.keyboard_arrow_down_rounded,
+                    size: 16,
+                    color: HavenColors.inkFaint,
+                  ),
+                ),
+              ],
+            ),
+            AnimatedSize(
+              duration: const Duration(milliseconds: 200),
+              curve: Curves.easeOutCubic,
+              child: _statsOpen
+                  ? Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        const SizedBox(height: 4),
+                        _bar('饱食', _cat.hunger),
+                        const SizedBox(height: 3),
+                        _bar('心情', _cat.mood),
+                        const SizedBox(height: 3),
+                        _bar('整洁', _cat.clean),
+                        const SizedBox(height: 3),
+                        _bar('掉毛', _cat.fur),
+                        if (_cat.messy)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 3),
+                            child: Text('毛有点多了，扫一扫吧',
+                                style:
+                                    HavenColors.small.copyWith(fontSize: 10)),
+                          ),
+                      ],
+                    )
+                  : const SizedBox(width: double.infinity),
+            ),
           ],
         ),
       ),
@@ -900,6 +1119,12 @@ class _HavenCatViewState extends State<HavenCatView>
           type: HavenButtonType.ghost,
           height: 38,
           onPressed: _openShop),
+      const SizedBox(width: 8),
+      HavenButton(
+          label: '签到',
+          type: HavenButtonType.ghost,
+          height: 38,
+          onPressed: _signIn),
     ];
 
     return SizedBox(
@@ -957,6 +1182,9 @@ class _RoomPainter extends CustomPainter {
     required this.reactT,
     required this.poops,
     required this.owned,
+    required this.bubble,
+    required this.cameraX,
+    required this.dragging,
   });
 
   /// 0~1 归一化位置
@@ -979,12 +1207,15 @@ class _RoomPainter extends CustomPainter {
   final double reactT;
   final List<Offset> poops;
   final Set<String> owned;
+  final String bubble;
+  final double cameraX;
+  final bool dragging;
 
   @override
   void paint(Canvas canvas, Size size) {
-    // 36 列像素；行数按屏幕高度
-    const int cols = 36;
-    final double u = size.width / cols;
+    // 房间宽 90 列像素，屏幕只显示 36 列宽；行数按屏幕高度
+    const int cols = _kWorldCols;
+    final double u = size.width / 36;
     final int rows = math.max(20, (size.height / u).ceil());
     final int floorY = (rows * 0.56).round();
 
@@ -999,6 +1230,10 @@ class _RoomPainter extends CustomPainter {
       p.color = c;
       canvas.drawRect(Rect.fromLTWH(x * u, y * u, w * u, h * u), p);
     }
+
+    // 镜头平移：之后画的都是房间里的世界坐标
+    canvas.save();
+    canvas.translate(-cameraX, 0);
 
     // ── 墙 + 壁纸竖条 ─────────────────────────────────────────
     box(0, 0, cols, floorY, _CatColors.wall);
@@ -1237,7 +1472,7 @@ class _RoomPainter extends CustomPainter {
     // ── 猫 ─────────────────────────────────────────────────────
     final double cx = catPos.dx * cols * u;
     final double cy = catPos.dy * rows * u + jumpY;
-    final double sw = 12.0 * u; // 猫宽约 12 格
+    final double sw = 10.0 * u; // 猫宽约 10 格（原 12 略大）
     final double sh = sprite == null
         ? sw * 1.3
         : sw * sprite!.height / sprite!.width;
@@ -1253,6 +1488,9 @@ class _RoomPainter extends CustomPainter {
       final double step = math.sin(ph);
       canvas.translate(step * u * 0.35, -step.abs() * u * 0.9);
       canvas.rotate(step * 0.035);
+      // 踩地压扁、抬脚拉长
+      final double squash = step.abs();
+      canvas.scale(1 + 0.035 * squash, 1 - 0.05 * squash);
     }
 
     // 互动反馈
@@ -1279,6 +1517,14 @@ class _RoomPainter extends CustomPainter {
       canvas.rotate(math.sin(ambient * math.pi * 2) * 0.008);
       canvas.translate(math.sin(ambient * math.pi * 2) * u * 0.2, 0);
     }
+    // 睡觉时极轻的翻身
+    if (sleeping) {
+      canvas.rotate(math.sin(ambient * math.pi * 2) * 0.012);
+    }
+    // 被拖起来的时候晃一晃
+    if (dragging) {
+      canvas.rotate(math.sin(ambient * math.pi * 8) * 0.04);
+    }
 
     // 呼吸 + 伸懒腰（睡觉时改成缓慢的呼吸）
     final double sleepBreath =
@@ -1303,14 +1549,26 @@ class _RoomPainter extends CustomPainter {
         Paint()..filterQuality = FilterQuality.none,
       );
       if (eyesClosed) {
+        // 闭眼：按精灵图里的眼睛位置盖两条（左 0.18~0.29、右 0.56~0.66）
         p.color = _CatColors.outline;
         canvas.drawRect(
-            Rect.fromLTWH(dst.left + sw * 0.14, dst.top + sh * 0.30, sw * 0.20,
-                sh * 0.025),
+            Rect.fromLTWH(dst.left + sw * 0.18, dst.top + sh * 0.31,
+                sw * 0.11, sh * 0.028),
             p);
         canvas.drawRect(
-            Rect.fromLTWH(dst.left + sw * 0.64, dst.top + sh * 0.30, sw * 0.20,
-                sh * 0.025),
+            Rect.fromLTWH(dst.left + sw * 0.56, dst.top + sh * 0.31,
+                sw * 0.11, sh * 0.028),
+            p);
+      } else if (!sleeping) {
+        // 睁眼：在两只眼睛上点一点高光，眼睛更有神
+        p.color = const Color(0xFFFFFFFF).withValues(alpha: 0.85);
+        canvas.drawRect(
+            Rect.fromLTWH(dst.left + sw * 0.20, dst.top + sh * 0.315,
+                sw * 0.035, sh * 0.022),
+            p);
+        canvas.drawRect(
+            Rect.fromLTWH(dst.left + sw * 0.58, dst.top + sh * 0.315,
+                sw * 0.035, sh * 0.022),
             p);
       }
     } else {
@@ -1408,7 +1666,49 @@ class _RoomPainter extends CustomPainter {
       tp.paint(canvas, Offset(sw * 0.35, -sh - u * 1.5 + zFloat * u));
     }
 
-    canvas.restore();
+    canvas.restore(); // 猫的变换
+    canvas.restore(); // 相机平移
+
+    // 猫头顶的心情气泡
+    if (bubble.isNotEmpty) {
+      final double scx = cx - cameraX;
+      final TextPainter tp = TextPainter(
+        text: TextSpan(
+          text: bubble,
+          style: TextStyle(
+            fontFamily: HavenColors.sans,
+            fontSize: u * 1.9,
+            color: HavenColors.inkStrong,
+            height: 1.2,
+          ),
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      final double bw = tp.width + u * 2.0;
+      final double bh = tp.height + u * 1.1;
+      final double bx0 = (scx - bw / 2).clamp(4.0, size.width - bw - 4.0);
+      final double by0 = (cy - sh - bh - u * 0.8).clamp(4.0, size.height);
+      final RRect rr = RRect.fromRectAndRadius(
+          Rect.fromLTWH(bx0, by0, bw, bh), Radius.circular(u * 1.4));
+      p.color = HavenColors.glassOpaque;
+      canvas.drawRRect(rr, p);
+      p.color = HavenColors.glassBorder;
+      canvas.drawRRect(
+        rr,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1,
+      );
+      // 小尾巴
+      p.color = HavenColors.glassOpaque;
+      final Path tri = Path()
+        ..moveTo(scx - u * 0.8, by0 + bh)
+        ..lineTo(scx + u * 0.8, by0 + bh)
+        ..lineTo(scx, by0 + bh + u * 0.7)
+        ..close();
+      canvas.drawPath(tri, p);
+      tp.paint(canvas, Offset(bx0 + u * 1.0, by0 + u * 0.55));
+    }
   }
 
   @override
@@ -1430,6 +1730,9 @@ class _RoomPainter extends CustomPainter {
         oldDelegate.reactKind != reactKind ||
         oldDelegate.reactT != reactT ||
         oldDelegate.poops.length != poops.length ||
-        oldDelegate.owned.length != owned.length;
+        oldDelegate.owned.length != owned.length ||
+        oldDelegate.bubble != bubble ||
+        oldDelegate.cameraX != cameraX ||
+        oldDelegate.dragging != dragging;
   }
 }

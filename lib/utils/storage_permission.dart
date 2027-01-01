@@ -35,49 +35,45 @@ class StoragePermission {
     return true;
   }
 
-  /// 启动时调用：没权限就弹窗，用户可以选「授予权限」或「稍后」
+  /// 启动时调用：没权限就弹窗 —— 只有「授予权限」一个按钮，
+  /// 不能取消、不能点外面关、不能按返回键关；必须授权才能继续。
   static Future<void> ensure(BuildContext context) async {
-    if (await isGranted()) return;
-    if (!context.mounted) return;
+    while (true) {
+      if (await isGranted()) return;
+      if (!context.mounted) return;
 
-    await showDialog<void>(
-      context: context,
-      barrierDismissible: false,
-      builder: (BuildContext ctx) => AlertDialog(
-        title: const Text('需要存储权限'),
-        content: const Text(
-          '保存图片、读取相册（发动态、换头像等）需要访问存储空间。\n帮我们授予权限，功能才能正常使用。',
+      await showDialog<void>(
+        context: context,
+        barrierDismissible: false,
+        builder: (BuildContext ctx) => PopScope(
+          canPop: false,
+          child: AlertDialog(
+            title: const Text('需要存储权限'),
+            content: const Text(
+              '保存图片、读取相册（发动态、换头像等）需要访问存储空间。\n请授予权限后继续使用。',
+            ),
+            actions: <Widget>[
+              FilledButton(
+                onPressed: () => Navigator.of(ctx).pop(),
+                child: const Text('授予权限'),
+              ),
+            ],
+          ),
         ),
-        actions: <Widget>[
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('稍后'),
-          ),
-          FilledButton(
-            onPressed: () async {
-              Navigator.of(ctx).pop();
-              await _requestAndGuide(context);
-            },
-            child: const Text('授予权限'),
-          ),
-        ],
-      ),
-    );
+      );
+
+      if (!context.mounted) return;
+      await _requestAndGuide(context);
+    }
   }
 
   static Future<void> _requestAndGuide(BuildContext context) async {
     final List<Permission> list = await _required();
 
-    bool anyPermanent = false;
     bool allOk = true;
     for (final Permission p in list) {
       final PermissionStatus status = await p.request();
-      if (!status.isGranted && !status.isLimited) {
-        allOk = false;
-        if (status.isPermanentlyDenied || status.isRestricted) {
-          anyPermanent = true;
-        }
-      }
+      if (!status.isGranted && !status.isLimited) allOk = false;
     }
 
     if (allOk) {
@@ -90,29 +86,27 @@ class StoragePermission {
     }
 
     if (!context.mounted) return;
-    // 没拿到 → 引导去系统设置
+    // 没拿到 → 只能去系统设置开（没有取消按钮，也不能点外面关）
     await showDialog<void>(
       context: context,
-      builder: (BuildContext ctx) => AlertDialog(
-        title: const Text('还没拿到存储权限'),
-        content: Text(
-          anyPermanent
-              ? '权限被拒绝了，需要在系统设置里手动打开：\n设置 → 应用 → 本应用 → 权限 → 存储 / 照片和视频。'
-              : '没有存储权限，部分功能无法使用。要不要去系统设置里开启？',
+      barrierDismissible: false,
+      builder: (BuildContext ctx) => PopScope(
+        canPop: false,
+        child: AlertDialog(
+          title: const Text('还需要存储权限'),
+          content: const Text(
+            '请在系统设置里手动开启：\n设置 → 应用 → 本应用 → 权限 → 存储 / 照片和视频。\n授权后才能继续使用。',
+          ),
+          actions: <Widget>[
+            FilledButton(
+              onPressed: () async {
+                Navigator.of(ctx).pop();
+                await openAppSettings();
+              },
+              child: const Text('去设置'),
+            ),
+          ],
         ),
-        actions: <Widget>[
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('取消'),
-          ),
-          FilledButton(
-            onPressed: () async {
-              Navigator.of(ctx).pop();
-              await openAppSettings();
-            },
-            child: const Text('去设置'),
-          ),
-        ],
       ),
     );
   }
